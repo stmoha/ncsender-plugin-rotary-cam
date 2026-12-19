@@ -106,7 +106,9 @@ A turns is the job's `a_sign`, set under Machine › Which way A turns.
   routes and `core.programZoneHits`. Harness: `POST /__test/pro { pro, zones }`; `test/e2e-v30.cjs`.
 - Relief beside an end of the part (`reliefBands` in cam-core): bands go in the work mesh
   roughing drops onto and in the holders' envelope (`reliefWalls`); roughing starts each
-  column at its own stock height (`stockCol` in `genRough`). `test/relief-test.js`.
+  column at its own stock height (`stockCol` in `genRough`, from what Corners' last passes left:
+  `cornersLeft` reads `p.corners.done`, written by `genCorners`). Over a band Corners goes as deep
+  as over the part; only its holder (`cornerHold`) or a band's chamfer (`cornerFloor`) keeps it up. `test/relief-test.js`.
 - Probe dialog: each `data-part` is redrawn on its own, and a part inside another is compared
   without it (`partShell`), so a live readout never swaps the jog buttons under the pointer.
   Probe jobs resolve to where the machine stopped (`afterJob`: one status poll after

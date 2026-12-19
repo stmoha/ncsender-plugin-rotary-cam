@@ -63,7 +63,7 @@ const job = (over = {}) => core.prepareJob(core.deepMerge(core.deepMerge(core.DE
   core.buildProgram(j, p, maps, 'cyl', (m) => logs.push(m), () => {});
   const lv = logs.filter((m) => /^rough layer R/.test(m)).map((m) => Number(m.match(/R([\d.]+)/)[1]));
   const cs = p.corners.startR;
-  ok(lv.some((v) => near(v, cs, 0.002)) && lv.filter((v) => v > cs + 0.01).length >= 1, `roughing steps the band's corners down to the faced stock (R${cs.toFixed(2)}), then on as before: ${lv.map((v) => v.toFixed(1)).join(', ')}`);
+  ok(lv.some((v) => near(v, cs, 0.002)) && lv.filter((v) => v > cs + 0.01).length >= 1, `roughing steps what Corners left higher (the band's chamfer back up to the full stock) down to the faced stock (R${cs.toFixed(2)}), then on as before: ${lv.map((v) => v.toFixed(1)).join(', ')}`);
 }
 // ---- closer to the ends (0.15.1): 1/8" from the jaws to the cutter's edge, on to the end of
 // the stock at the tailstock when the tip stays well above the live centre, and the corners
@@ -105,8 +105,9 @@ const job = (over = {}) => core.prepareJob(core.deepMerge(core.deepMerge(core.DE
   ok(cp && cp.hi + cr > 150 + 20 && cp.lo - cr < 30 - 10, `the corners come off beside the part too (cutter from X${(cp.lo - cr).toFixed(1)} to X${(cp.hi + cr).toFixed(1)}; the part is X30 to X150)`);
   ok(cp.lo - cr >= core.chuckLo(j, cr) - cr - 1e-6, 'never closer to the jaws than the keep-away');
   if (tb) {
-    const f = core.cornerFloor(cp, tb.x0 + 10, cr, j.corners.leave);
-    ok(near(f, tb.r + j.corners.leave), `over the band the corners go no deeper than it (R${f.toFixed(2)})`);
+    ok(core.cornerFloor(cp, tb.x0 + 10, cr, j.corners.leave) === -Infinity, 'over the flat of the band too (0.15.3): the corners come off beside the part as deep as over it');
+    const fc = core.cornerFloor(cp, (tb.x1 + tb.xc) / 2 - cr, cr, j.corners.leave);
+    ok(near(fc, tb.r + (tb.xc - tb.x1) / 2 + j.corners.leave, 0.01), `over the band's chamfer back up to the full stock, no deeper than the chamfer (R${fc.toFixed(2)} half way up it)`);
     ok(core.cornerFloor(cp, 90, cr, j.corners.leave) === -Infinity, 'over the part the corner’s own depth decides');
   }
   // the program: no corners or roughing move closer than 1/8" to the jaws, a word about the jaws
@@ -218,6 +219,84 @@ const job = (over = {}) => core.prepareJob(core.deepMerge(core.deepMerge(core.DE
   ok(/all the way down in 2 places/.test(w) && /Between X2\d mm and X2\d mm, up to [\d.]+ mm: the spindle would come too close to the chuck; to fix that, .*?move the part further from the jaws\./.test(w) &&
     /Between X15\d mm and X15\d mm, up to [\d.]+ mm: the spindle would come too close to the tailstock; to fix that, .*?give it more room before the tailstock\./.test(w) && /Too close means nearer than Keep the holder clear by \(2\.0 mm/.test(w),
     'Parting held up at both ends: each place with how much, what comes too close to what, and its own fix: ' + w.slice(0, 420));
+}
+// ---- the corners beside an end of the part come off as deep as over it (0.15.3): only the
+// holder keeps Corners up there (the collet nut over the chuck, or over the strip of stock
+// left full size against the jaws), and roughing starts from what Corners really left
+{
+  const feeds = (g, op) => {
+    // [x, y, z] of each cutting move of one operation (program X is from X0; mm)
+    const out = []; let on = false, x = 0, y = 0, z = 0;
+    for (const l of g.split('\n')) {
+      const m = l.match(/^\(OP (\w+)/);
+      if (m) on = m[1] === op;
+      if (!on || !/^G[01] /.test(l)) continue;
+      const mx = l.match(/X(-?[\d.]+)/), my = l.match(/Y(-?[\d.]+)/), mz = l.match(/Z(-?[\d.]+)/);
+      if (mx) x = Number(mx[1]); if (my) y = Number(my[1]); if (mz) z = Number(mz[1]);
+      if (/^G1 /.test(l)) out.push([x, y, z]);
+    }
+    return out;
+  };
+  // 3" square stock on a 100 mm chuck, a part thinner at its chuck end (R12) on a 24 mm tenon, 1.5"
+  // stickouts: a band beside the chuck end, and room for the nut above the chuck
+  const thinLo = (() => {
+    const a = core.cylinderTris(30, 60, 12, 64), b = core.cylinderTris(60, 200, 28, 64), tris = new Float32Array(a.length + b.length);
+    tris.set(a, 0); tris.set(b, a.length);
+    return { min: [30, -28, -28], max: [200, 28, 28], rmax: 28, ends: { lo: true, hi: true }, tris, solid: tris };
+  })();
+  const cj = (over = {}) => core.prepareJob(core.deepMerge(core.deepMerge(core.DEFAULTS, {
+    stock: { shape: 'square', width: 76.2, height: 76.2, clamp: 19 }, tailstock_x: 290, chuck_clearance: 3.175, tailstock_clearance: 8,
+    model: { part_start_x: 30 }, tenons: { enabled: true, ends: 'chuck', same: false, chuck: { dia: 24, depth: 0, len: 25 } },
+    rig: { x0_ahead: 0, clear: 2, chuck: { dia: 102, len: 80 }, nut: { dia: 35, len: 20 }, spindle: { dia: 80 } },
+    corners: { enabled: true, stickout: 38.1 }, parting: { enabled: true, stickout: 38.1, single: true },
+    rough: { stickout: 38.1, stepdown: 2.5 }, finish: { stickout: 38.1, shape: 'ball', tool_dia: 6.35 }
+  }), over));
+  const run = (j) => {
+    const wm = core.workMesh(j, thinLo), p = core.plan(j, wm), logs = [], warns = [];
+    const maps = { roughZ: Array.from({ length: p.nAng }, () => new Float64Array(p.roughX.length).fill(6)), finZ: Array.from({ length: p.nAng }, () => new Float64Array(p.finNrev + 2).fill(6)) };
+    const prog = core.buildProgram(j, p, maps, 'thinLo', (m) => logs.push(m), (m) => warns.push(m));
+    return { wm, p, logs, warns, g: prog.gcode, layers: logs.filter((m) => /^rough layer R/.test(m)).map((m) => Number(m.match(/R([\d.]+)/)[1])) };
+  };
+  {
+    const j = cj(), r = run(j), cb = r.wm.bands.find((q) => q.side === 'chuck'), cp = r.p.corners, cr = j.corners.tool_dia / 2;
+    ok(cb && cb.r > cp.startR + 1, `3" square stock, a thinner chuck end: a band beside it (R${cb && cb.r.toFixed(2)}), and with the corners off the stock is already thinner than that (R${cp.startR.toFixed(2)})`);
+    const depth = cp.corners[0].depth, over = feeds(r.g, 'corners').filter((q) => q[0] - cr >= cb.x0 - 1e-6 && q[0] + cr <= cb.x1 + 1e-6);
+    const low = Math.min(...over.map((q) => q[2]));
+    ok(over.length > 0 && near(low, depth, 0.001), `Corners goes as deep over the band as over the part (Z${low.toFixed(2)}, the corners' depth ${depth.toFixed(2)}; before 0.15.3 it stopped at the band, R${(cb.r + j.corners.leave).toFixed(2)})`);
+    ok(near(core.cornersLeft(j, cp, cb.x0, cb.x1), cp.startR, 1e-6), 'what Corners left over the band: the faced stock, as over the part');
+    ok(r.layers.length > 0 && r.layers.every((v) => v < cp.startR), `so roughing starts from the faced stock there too, with nothing to turn off the band first (layers from R${Math.max(...r.layers).toFixed(1)}; before, two more above R${cp.startR.toFixed(1)})`);
+    ok(core.cornersLeft(j, cp, cp.lo - cr - 4, cp.lo - cr - 1) >= core.stockMaxRadius(j) - 1e-6, 'past where Corners reaches (the strip against the jaws) the stock counts as full size');
+    ok(r.warns.some((m) => /^Corners takes the corners off the stock beside the chuck end of the part too, as deep as over the part/.test(m)) && !r.warns.some((m) => /^Roughing turns the stock beside the chuck end/.test(m)), 'the check says Corners makes the room there, not roughing');
+    // the same job run as steps (the plugin's way): the roughing step has its own plan, and
+    // still starts from what the Corners step cut
+    const js = cj(); core.migrateSetups(js, js);
+    const steps = core.setupSteps(js).filter((st) => st.slot === 'corners' || st.slot === 'rough').map((st) => {
+      const wm = core.workMesh(st.ctx, thinLo), p = core.plan(st.ctx, wm);
+      return Object.assign(st, { p, maps: { roughZ: Array.from({ length: p.nAng }, () => new Float64Array(p.roughX.length).fill(6)) } });
+    });
+    if (steps.length === 2) {
+      const logs = [];
+      core.buildSteps(js, steps, 'thinLo', (m) => logs.push(m), () => {});
+      const lv = logs.filter((m) => /rough layer R/.test(m)).map((m) => Number(m.match(/R([\d.]+)/)[1]));
+      ok(lv.length > 0 && lv.every((v) => v < cp.startR), `run as two steps, roughing starts from the faced stock as well (layers from R${lv.length ? Math.max(...lv).toFixed(1) : '?'})`);
+    } else ok(false, 'the job has a Corners and a Roughing step');
+  }
+  {
+    // short tools on thin stock in the same chuck: over the band the nut would be over the
+    // chuck, so Corners stays up there, and comes down further along
+    const j = cj({ stock: { width: 40, height: 40 }, corners: { stickout: 22 }, rough: { stickout: 22 }, finish: { stickout: 22 }, parting: { stickout: 22 }, tenons: { chuck: { len: 12 } } });
+    const thin40 = (() => { const a = core.cylinderTris(18, 40, 6, 64), b = core.cylinderTris(40, 200, 14, 64), t = new Float32Array(a.length + b.length); t.set(a, 0); t.set(b, a.length); return { min: [18, -14, -14], max: [200, 14, 14], rmax: 14, ends: { lo: true, hi: true }, tris: t, solid: t }; })();
+    const wm = core.workMesh(j, thin40), p = core.plan(j, wm), logs = [], cp = p.corners, cr = j.corners.tool_dia / 2, clr = core.clearOf(j);
+    const maps = { roughZ: Array.from({ length: p.nAng }, () => new Float64Array(p.roughX.length).fill(6)), finZ: Array.from({ length: p.nAng }, () => new Float64Array(p.finNrev + 2).fill(6)) };
+    const g = core.buildProgram(j, p, maps, 'thin40', (m) => logs.push(m), () => {}).gcode;
+    const depth = cp.corners[0].depth, reach = j.rig.nut.dia / 2 + clr, need = j.rig.chuck.dia / 2 + clr - 22;
+    const f = feeds(g, 'corners'), nearChuck = f.filter((q) => q[0] < reach - 0.01 && Math.abs(q[1]) < 1), far = f.filter((q) => q[0] > reach + 1 && q[0] < 150);
+    ok(need > depth + 1 && nearChuck.length > 0 && Math.min(...nearChuck.map((q) => q[2])) >= need - 0.01, `40 mm stock on a 102 mm chuck, 22 mm stickout: where the nut is over the chuck Corners stays up at Z${nearChuck.length ? Math.min(...nearChuck.map((q) => q[2])).toFixed(2) : '?'} (the nut ${clr} mm clear of the chuck needs ${need.toFixed(2)}), not down at the corners' depth ${depth.toFixed(2)}`);
+    ok(far.length > 0 && near(Math.min(...far.map((q) => q[2])), depth, 0.001), 'and further along, clear of the chuck, it goes to the full depth');
+    ok(core.cornersLeft(j, cp, cp.lo, cp.lo + 2) > cp.startR + 1 && near(core.cornersLeft(j, cp, 100, 105), cp.startR, 1e-6), `what it left: more beside the chuck (R${core.cornersLeft(j, cp, cp.lo, cp.lo + 2).toFixed(2)}) than over the part (R${cp.startR.toFixed(2)})`);
+    const lv = logs.filter((m) => /^rough layer R/.test(m)).map((m) => Number(m.match(/R([\d.]+)/)[1]));
+    ok(lv.some((v) => v > cp.startR + 0.01) && lv.some((v) => near(v, cp.startR, 0.002)), `roughing steps that stock down to the faced stock first, a stepdown at a time, then on as before: ${lv.slice(0, 6).map((v) => v.toFixed(1)).join(', ')}…`);
+  }
 }
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');
 process.exitCode = fails ? 1 : 0;
