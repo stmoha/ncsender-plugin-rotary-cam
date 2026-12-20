@@ -96,8 +96,13 @@ function solid(t) {
   let low = 0;
   core.SHAPE_PRESETS.forEach((pr) => [ball, flat, small, taper].forEach((c) => { const R = core.shapeReach(core.shapePreset(pr.id, 'mm').pts, c); for (let i = 0; i < R.n; i++) low = Math.min(low, R.cut[i] - R.r[i], R.tip[i]); }));
   ok(low > -1e-9, 'every starting shape, every cutter: what the cutter leaves is never below the outline, and its tip never below the axis');
-  const pawn = core.shapeReach(core.shapePreset('pawn', 'in').pts, ball);
-  ok(pawn.left.length >= 1 && near(pawn.rmin * 2, 0.2 * 25.4, 0.01) && near(pawn.xmin, 4.8 * 25.4, 0.2), 'the pawn: thinnest at its top (Ø' + (pawn.rmin * 2).toFixed(2) + ' mm), and a 1/4" ball can’t get right into its collar');
+  const pawnPts = core.shapePreset('pawn', 'in').pts, pawn = core.shapeReach(pawnPts, ball);
+  // its head is a ball: 0.46 in radius about x 2.54 in, from the neck to the top
+  let offRound = 0;
+  core.shapePoly(pawnPts, 32).forEach((q) => { if (q[0] >= 2.16 * 25.4 - 1e-6) offRound = Math.max(offRound, Math.abs(Math.hypot(q[0] - 2.54 * 25.4, q[1]) - 0.46 * 25.4)); });
+  ok(offRound < 0.25 && near(pawn.len, 76.2, 1e-6) && near(pawn.rmax, 0.85 * 25.4, 0.05) && pawn.xmax < 12, 'the pawn: 3 in tall, widest at its base (Ø' + (pawn.rmax * 2).toFixed(1) + ' mm), its head round to within ' + offRound.toFixed(2) + ' mm');
+  const neckLeft = pawn.left.filter((q) => q.x0 > 2.07 * 25.4 - 1 && q.x1 < 2.31 * 25.4);
+  ok(neckLeft.length === 1 && neckLeft[0].max > 1.5 && pawn.rmin === 0 && near(pawn.xmin, 76.2, 0.2), 'the pawn comes to the axis at the top of its head, and a 1/4" ball leaves ' + neckLeft[0].max.toFixed(2) + ' mm in the neck under it');
 }
 
 // ---- the engine finishes the mesh where the outline says
