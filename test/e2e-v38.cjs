@@ -185,11 +185,13 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     s = await st();
     ok(s.tab === '3d' && !s.profShown && s.orient === 'none', 'the 3D view shows the shape as the part');
     await page.screenshot({ path: path.join(outDir || 'out', 'v38-3d.png') });
+    await page.click(sel('[data-tab=prof]')); await page.waitForTimeout(300);
     await page.click(sel('.rc-gen'));
     await page.waitForFunction(() => window.RotaryCam.__state.program || (!window.RotaryCam.__state.busy && window.RotaryCam.__state.problems.length), null, { timeout: 900000, polling: 500 });
     await page.waitForTimeout(500);
     const prog = await page.evaluate(() => { const S = window.RotaryCam.__state, p = S.program; return p ? { lines: p.lines, ops: (p.gcode.match(/^\(OP \w+/gm) || []).join(' '), status: document.querySelector('#rcam-root .rc-status').textContent } : { problems: S.problems }; });
     ok(prog.lines > 200 && /Taper_rotary\.nc/.test(prog.status), 'Generate: ' + prog.lines + ' lines of G-code, ' + (prog.status || JSON.stringify(prog.problems)));
+    ok((await st()).tab === '3d', 'generated from the Profile view: over to 3D, where the toolpaths show');
     await page.click(sel('[data-tab=prof]')); await page.waitForTimeout(300);
     await drag([60, 9.375], [60, 12]);
     s = await st();
@@ -215,6 +217,28 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     await page.click(sel('[data-shape-new=last]')); await page.waitForTimeout(500);
     s = await st();
     ok(s.on && JSON.stringify(s.pts) === kept && s.tab === 'prof' && s.file === 'Taper' && s.model.centre === 'origin', 'Carry on: the shape as it was left');
+
+    // ---- another computer opens with the shape, and takes in a change made here
+    const ctxB = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+    const B = await ctxB.newPage();
+    B.on('pageerror', (e) => errors.push('B pageerror: ' + e.message));
+    const stB = () => B.evaluate(() => { const S = window.RotaryCam.__state, r = document.querySelector('#rcam-root'); return { on: S.job.shape.on, pts: JSON.stringify(S.job.shape.pts), file: S.fileName, rmax: S.mesh && S.mesh.rmax, proftab: !r.querySelector('.rc-proftab').hidden, row: [...r.querySelectorAll('.rc-pt[data-pt="1"] input')].map((i) => i.value).join(), msgs: [...r.querySelectorAll('.rc-msgs .rc-msg, .rc-toasts .rc-msg')].map((m) => m.textContent).join(' | ') }; });
+    await page.waitForTimeout(2500);
+    await B.goto(`http://localhost:${PORT}/`);
+    await B.click('#open');
+    await B.waitForFunction(() => window.RotaryCam && window.RotaryCam.__state && window.RotaryCam.__state.tools.length > 0 && window.RotaryCam.__state.mesh && document.querySelector('#rcam-root .rc-side .rc-grp'), null, { timeout: 30000 });
+    await B.waitForTimeout(1500);
+    let b = await stB();
+    ok(b.on && b.pts === kept && b.file === 'Taper' && b.proftab && near(b.rmax, 18.75, 1e-3), 'another computer opens Rotary CAM: the shape is its part too (' + b.file + ', Ø' + (2 * b.rmax).toFixed(1) + ' mm)');
+    await drag([60, 12], [60, 22]);
+    const mine = JSON.stringify((await st()).pts);
+    await B.waitForFunction((want) => JSON.stringify(window.RotaryCam.__state.job.shape.pts) === want, mine, { timeout: 40000, polling: 300 }).catch(() => {});
+    await B.waitForTimeout(600);
+    b = await stB();
+    ok(b.pts === mine && near(b.rmax, 22, 1e-3), 'a point dragged here: the other computer’s part follows (Ø' + (2 * b.rmax).toFixed(1) + ' mm at its widest)');
+    await UH.openGroups(B);
+    ok((await stB()).row === '60,22', 'and so do the sizes in its Shape section: ' + (await stB()).row);
+    await ctxB.close();
 
     // ---- inches
     await page.evaluate(() => fetch('/__test/units', { method: 'POST', body: 'imperial' }));

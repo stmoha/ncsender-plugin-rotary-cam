@@ -1,6 +1,7 @@
 # Rotary CAM (ncSender plugin)
 
-Simultaneous 4th-axis rotary CAM inside ncSender. Open an STL or STEP part, rough it
+Simultaneous 4th-axis rotary CAM inside ncSender. Open an STL or STEP part, or draw a
+turned shape (a dowel, a taper, a spindle, a handle) right there, rough it
 with a flat end mill in spiral layers, finish it with one continuous spiral (ball, flat or tapered ball end mill), follow it with a
 second tool only where the first couldn't reach,
 clean up under overhangs with indexed (3+1) passes, and simulate the program against
@@ -86,13 +87,42 @@ wrong mirrors anything asymmetric.
    see-through when they'd hide the part (looking down from the top, say). The first time
    it opens it shows the fine print (above) until you click **I understand**; click **beta**
    next to the name to read it again. **Open…** (or drop) a `.stl`, `.step` or `.stp`
-   part, or a Rotary CAM project (`.rcam`, below).
+   part, or a Rotary CAM project (`.rcam`, below). No model? **New shape ▾** beside it
+   draws a turned one here (below).
 
    Settings show in ncSender's units. A length or feed can be typed in either unit, or
    as a sum: `1/4"`, `6.35mm`, `1-1/2 in`, `100ipm`, `8mm*2`. A plain number is
    in the units shown. Up and Down step it by 1 (Shift 10, Alt 0.1, Ctrl 0.001). A field
    that can't be read turns red and says why when you point at it.
-2. **Place the part** with the buttons on the 3D view:
+   **Draw a turned shape instead of opening a file.** **New shape ▾** starts one from a
+   Dowel, Taper, Spindle, Candle stick, Handle or Pawn. It becomes the part: stock, tenons,
+   every strategy, the checks, Simulate and project files work as for a file. You set its
+   outline in the **Profile** view (a tab beside 3D), which shows the shape from the side
+   with the stock dashed round it, the rotary axis down the middle and the tenons at the ends:
+   - **Drag a point** to move it. The two ends stay where they are along the part and slide in
+     and out. With **Snap** on, a dragged point lands on a round size (1 mm, or 1/16″ in
+     inches).
+   - **Type its sizes.** The chosen point's **X** (along the part, from its chuck end) and **R**
+     (out from the rotary axis; **Diameter** shows Ø instead) are boxes on the drawing, and every
+     point's are in **Part › Shape**. Typed sizes are kept as typed, fractions included (`1 3/8`).
+     **Sizes on every point** writes them all on the drawing.
+   - **Double-click the outline** to add a point; double-click a point (or **Smooth** /
+     **Sharp corner**) to choose whether the outline curves through it or turns a corner. Two
+     sharp points make a straight line; two at the same X make a square shoulder. **Remove**
+     (or Delete) takes the chosen point out; the arrow keys nudge it; **Undo** (Ctrl+Z on the
+     drawing) takes back the last change.
+   - **Length** (Shape) stretches or squeezes the whole shape; **Start again from** swaps in
+     another starting shape.
+   - Point at the drawing to see the **finishing cutter sitting on the outline** there, with
+     the X, the distance from the axis and the diameter under the pointer. Where the cutter
+     **can't get all the way in** (a groove narrower than the bit, the inside of a square
+     shoulder cut with a ball) the wood it leaves is drawn red, and a check says where and how
+     much. Another check warns of a place thinner than 3/8″.
+   - **Open…** a file and it's the part again; the shape is kept, and **New shape ▾ › Carry on
+     with…** brings it back.
+
+2. **Place the part** with the buttons on the 3D view (a drawn shape is already along the
+   rotary, on its axis, so these are for files):
    - **Turning axis X / Y / Z:** which model axis lies along the rotary. A new file starts
      on its longest side.
    - **Flip ends:** which end goes in the chuck.
@@ -702,6 +732,8 @@ node test/probe-test.js                                    # Probe the chuck aga
 node test/e2e-v26.cjs out/                                 # the Probe the chuck dialog end to end, through the harness's /api/probe/start
 node test/setups-test.js                                   # setups: old jobs become one, any order gives the same moves, rest roughing, two setups
 node test/zones-test.js                                    # keep-out zones: Rotary CAM's two, the program check, routes round other zones
+node test/shape-test.js                                    # New shape: the outline through its points, its mesh, what a cutter reaches, OpenCAMLib agrees
+node test/e2e-v38.cjs out/                                 # the same in the browser: the menu, the Shape section, the Profile view, toolpaths, reload
 node test/corners-test.js                                  # Corners › Carry on until the stock is round: the flats, how round, simulated
 node test/e2e-v37.cjs out/                                 # the same in the browser: the tick box, Generate
 node test/relief-test.js                                   # relief beside an end of the part: when, how deep, roughing and corners over it (corners as deep as over the part), 1/8" from the jaws, to the end of the stock

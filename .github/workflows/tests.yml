@@ -38,3 +38,4 @@ jobs:
           node test/zones-test.js
           node test/relief-test.js
           node test/corners-test.js
+          node test/shape-test.js
