@@ -130,6 +130,10 @@ A turns is the job's `a_sign`, set under Machine › Which way A turns.
   serves a real one to look at by hand. `test/e2e-v36.cjs`.
 - New shape (a turned shape drawn here instead of a file): its points are `job.shape.pts` (mm:
   x from the part's chuck end, r from the axis, s smooth) and it's the part while `job.shape.on`.
+  A point with handles has `h: { in, out, split }`: where its two control points are from the
+  point (`in` never forward, `out` never back; `shapeHandles` makes the ones that leave the
+  outline as it is, `shapeCtrl` says where the outline has them). Anything that scales the points
+  scales those too (`pfScale`).
   The maths is in cam-core (`shapeFix`, `shapePoly`, `shapeTris`, `shapeReach`); the UI is the
   "a shape drawn here" block in rotary-ui.js (`PF`, `shapeCommit` makes `S.raw` again,
   `drawProfile` the Profile view's SVG). The model is fixed at axis x, centre origin, scale 1;

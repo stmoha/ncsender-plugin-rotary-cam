@@ -65,7 +65,7 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     ok(!s.on && !s.proftab && s.placing, 'to start with: no shape, no Profile view, Part placement as before');
     await page.click(sel('.rc-newshape')); await page.waitForTimeout(150);
     const menu = await page.$$eval(sel('.rc-shapepop button b'), (b) => b.map((x) => x.textContent));
-    ok(menu.join() === 'Dowel,Taper,Spindle,Candle stick,Handle,Pawn', 'New shape, beside Open: ' + menu.join(', '));
+    ok(menu.join() === 'Dowel,Taper,Spindle,Candle stick,Vase,Pawn', 'New shape, beside Open: ' + menu.join(', '));
     await page.keyboard.press('Escape'); await page.waitForTimeout(100);
     ok(await page.$eval(sel('.rc-shapepop'), (p) => p.hidden), 'Esc shuts the menu');
 
@@ -160,6 +160,102 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     s = await st();
     ok(s.tool && /^Under the pointer: X 60(\.\d+)? mm along · [\d.]+ mm from the axis · Ø[\d.]+ mm/.test(s.read), s.read);
     await page.mouse.move(5, 5); await page.waitForTimeout(200);
+
+    // ---- handles: a point's own say over which way the outline leaves it, and how far it holds that way
+    {
+      const outline = () => page.evaluate(() => window.RotaryCamCore.shapePoly(window.RotaryCam.__state.job.shape.pts));
+      const sameLine = (a, b) => a.length === b.length && a.every((q, i) => near(q[0], b[i][0], 1e-5) && near(q[1], b[i][1], 1e-5));
+      const hui = () => page.evaluate(() => {
+        const r = document.querySelector('#rcam-root'), q = (s) => r.querySelector(s), v = (s) => q(s).value;
+        return { sub: q('.rc-hsub').textContent, off: q('.rc-hoff').hidden, on: q('.rc-hon').hidden, a: [v('[data-shape="hin-a"]'), v('[data-shape="hout-a"]')], l: [v('[data-shape="hin-l"]'), v('[data-shape="hout-l"]')],
+          line: q('[data-shape=hline]').checked, lineRow: !q('.rc-hline').hidden, bar: q('[data-pf=handles]').classList.contains('on'), barLine: q('[data-pf=line]').style.display !== 'none' && q('[data-pf=line]').classList.contains('on'),
+          grips: ((q('.rc-pf-grip') || { getAttribute: () => '' }).getAttribute('d').match(/M/g) || []).length, tip: q('.rc-pfread span').textContent };
+      });
+      s = await st();
+      // a candle stick again, and a point of its own for this at X 70, with room either side
+      await page.click(sel('[data-shape-preset=candle]')); await page.waitForTimeout(500);
+      const gm = await at(70, 7.5);
+      await page.mouse.dblclick(gm[0], gm[1] - 6); await page.waitForTimeout(600);
+      s = await st();
+      const gi = s.sel, gp = s.pts[gi];
+      let u = await hui();
+      ok(gp.x === 70 && gp.s === true && !u.off && u.on && u.grips === 0 && !u.bar, 'a smooth point chosen (point ' + (gi + 1) + '): no handles yet, the Shape section offers them');
+      const was = await outline(), trisWas = s.tris, undoWas = (await st()).undo;
+      await page.click(sel('[data-pf=handles]')); await page.waitForTimeout(400);
+      s = await st(); u = await hui();
+      const h0 = s.pts[gi].h;
+      ok(h0 && !h0.split && sameLine(was, await outline()) && s.rows[gi][2] === 'Handles' && s.undo === undoWas + 1, 'Handles on the view’s bar: the point has two handles in one line and the outline hasn’t moved');
+      ok(u.bar && u.barLine && u.grips === 2 && u.off && !u.on && u.line && u.lineRow && u.a[0] === u.a[1] && Number(u.l[0]) > 0 && /handles/.test(u.sub) && /Alt/.test(u.tip), 'they’re drawn with a round end each, and the Shape section shows their slope (' + u.a[0] + '°) and reach (' + u.l.join(', ') + ' mm)');
+      // drag the tailstock one: it lands on the grid, the chuck one turns with it and keeps its reach
+      await drag([gp.x + h0.out[0], gp.r + h0.out[1]], [gp.x + 12, gp.r + 6]);
+      s = await st(); u = await hui();
+      let h = s.pts[gi].h;
+      const inLen = Math.hypot(h0.in[0], h0.in[1]);
+      ok(near(h.out[0], 12, 1e-6) && near(h.out[1], 6, 1e-6) && near(Math.hypot(h.in[0], h.in[1]), inLen, 1e-4) && near(h.in[0] * h.out[1] - h.in[1] * h.out[0], 0, 1e-3) && h.in[0] < 0 && !h.split,
+        'the tailstock handle dragged to 12 along, 6 out: the chuck one turned to stay in line and kept its reach (' + u.a.join('°, ') + '°)');
+      ok(!sameLine(was, await outline()) && s.tris > 0 && s.undo === undoWas + 2 && near(Number(u.a[1]), Math.atan2(6, 12) * 180 / Math.PI, 0.06) && near(Number(u.l[1]), Math.hypot(12, 6), 0.002), 'the outline follows, and the sizes read slope ' + u.a[1] + '°, reach ' + u.l[1] + ' mm');
+      // Alt: one handle on its own
+      await page.keyboard.down('Alt');
+      await drag([gp.x + h.in[0], gp.r + h.in[1]], [gp.x - 8, gp.r + 4]);
+      await page.keyboard.up('Alt');
+      s = await st(); u = await hui();
+      h = s.pts[gi].h;
+      ok(h.split && near(h.in[0], -8, 1e-6) && near(h.in[1], 4, 1e-6) && near(h.out[0], 12, 1e-6) && near(h.out[1], 6, 1e-6) && !u.line && !u.barLine, 'Alt and a drag: the chuck handle moved on its own (a corner now), Keep the two in line is off');
+      // typed
+      await type('[data-shape="hout-a"]', '0');
+      await type('[data-shape="hout-l"]', '10');
+      s = await st();
+      h = s.pts[gi].h;
+      ok(near(h.out[0], 10, 1e-6) && near(h.out[1], 0, 1e-6) && near(h.in[0], -8, 1e-6) && near(h.in[1], 4, 1e-6), 'typed slope 0° and reach 10: the tailstock handle runs along the part, the other stays');
+      await page.click(sel('[data-shape=hline]')); await page.waitForTimeout(400);
+      s = await st(); u = await hui();
+      h = s.pts[gi].h;
+      ok(!h.split && near(h.in[1], 0, 1e-6) && near(h.in[0], -Math.hypot(8, 4), 1e-5) && u.line && u.barLine && u.a.join() === '0,0', 'Keep the two in line: the chuck handle turns to match (' + u.a.join('°, ') + '°)');
+      await type('[data-shape="hin-a"]', '90');
+      s = await st();
+      h = s.pts[gi].h;
+      ok(near(h.in[0], 0, 1e-6) && h.in[1] < 0 && near(h.out[0], 0, 1e-6) && near(h.out[1], 10, 1e-6), 'typed slope 90° on one: both stand straight out from the axis');
+      // never past the next point
+      await type('[data-shape="hout-a"]', '10');
+      h = (await st()).pts[gi].h;
+      const nx = s.pts[gi + 1].x - gp.x;
+      await drag([gp.x + h.out[0], gp.r + h.out[1]], [gp.x + nx + 25, gp.r + 3]);
+      h = (await st()).pts[gi].h;
+      ok(near(h.out[0], nx, 1e-6), 'dragged past the next point: the handle stops level with it (' + h.out[0] + ' mm along)');
+      // the length stretches the handles with the shape
+      const len0 = s.pts[s.pts.length - 1].x;
+      await type('#rc-shape-len', String(len0 * 2));
+      s = await st();
+      ok(near(s.pts[gi].h.out[0], 2 * nx, 1e-5) && near(s.pts[gi].h.out[1], h.out[1], 1e-5) && near(s.pts[gi].x, 2 * gp.x, 1e-6), 'Length doubled: the handles stretch along the part with it');
+      await page.click(sel('[data-pf=undo]')); await page.waitForTimeout(400);
+      // off again, and back
+      await page.click(sel('[data-shape-h=off]')); await page.waitForTimeout(400);
+      s = await st(); u = await hui();
+      ok(!s.pts[gi].h && s.pts[gi].s === true && s.rows[gi][2] === 'Smooth' && u.grips === 0 && !u.off && u.on && !u.bar, 'Take the handles off: a smooth point again');
+      await page.click(sel('[data-shape-h=on]')); await page.waitForTimeout(400);
+      await page.click(sel('[data-pf=sharp]')); await page.waitForTimeout(400);
+      s = await st();
+      ok(!s.pts[gi].h && s.pts[gi].s === false, 'Give this point handles, then Sharp corner on the bar: a plain corner');
+      await page.click(sel('[data-pf=handles]')); await page.waitForTimeout(400);
+      s = await st(); u = await hui();
+      ok(s.pts[gi].h && s.pts[gi].h.split && !u.line && u.grips === 2, 'handles on a corner start apart, one along each side');
+      // the first point has one handle, and a double-click on a handles point leaves it alone
+      const p0 = await at(0, s.pts[0].r);
+      await page.mouse.click(p0[0], p0[1]); await page.waitForTimeout(600);
+      await page.click(sel('[data-pf=handles]')); await page.waitForTimeout(400);
+      s = await st(); u = await hui();
+      ok(s.pts[0].h && u.grips === 1 && !u.lineRow && !u.barLine, 'the first point has just the one handle, toward the tailstock');
+      await page.mouse.dblclick(p0[0], p0[1]); await page.waitForTimeout(400);
+      ok(!!(await st()).pts[0].h, 'a double-click on a point with handles leaves them be');
+      // saved with the job, back after a reload
+      const kept = JSON.stringify((await st()).pts);
+      await page.waitForTimeout(900);
+      await open();
+      await page.waitForFunction(() => window.RotaryCam.__state.mesh, null, { timeout: 30000 });
+      s = await st();
+      ok(JSON.stringify(s.pts) === kept && s.rows[gi][2] === 'Handles', 'after a reload the handles are as they were');
+      await page.click(sel('[data-tab=prof]')).catch(() => {}); await page.waitForTimeout(400);
+    }
 
     // ---- a spindle: square shoulders a ball can't get into
     await page.click(sel('[data-shape-preset=spindle]')); await page.waitForTimeout(500);

@@ -50,6 +50,33 @@ function solid(t) {
   ok(sq.length === 4 && sq[1][0] === 30 && sq[2][0] === 30, 'two sharp points at the same x: a square shoulder');
 }
 
+// ---- handles: a point's own say over which way the curve leaves it and how far it reaches
+{
+  const same = (a, b) => a.length === b.length && a.every((q, i) => near(q[0], b[i][0], 2e-6) && near(q[1], b[i][1], 2e-6));
+  core.SHAPE_PRESETS.forEach((pr) => {
+    const pts = core.shapePreset(pr.id, 'mm').pts, was = core.shapePoly(pts);
+    let smooth = true, corners = true;
+    pts.forEach((p, i) => {
+      const q = core.shapeFix(pts); q[i].h = core.shapeHandles(pts, i);
+      const now = core.shapePoly(q), a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+      if (p.s && (!same(was, now) || q[i].h.split)) smooth = false;
+      if (!p.s && !a.s && !b.s && (!same(was.filter((v, k) => !k || v[0] !== was[k - 1][0] || v[1] !== was[k - 1][1]), now.filter((v) => was.some((w) => near(w[0], v[0], 2e-6) && near(w[1], v[1], 2e-6)))) || !q[i].h.split)) corners = false;
+    });
+    ok(smooth && corners, pr.name + ': giving a smooth point handles leaves the outline as it was; a corner between straight sides keeps them straight');
+  });
+  // a quarter of a ball from two points: handles 0.5523 of the radius long, square to each other
+  const R = 20, k = 0.5522847, ballPts = [{ x: 0, r: R, s: 1, h: { in: [0, 0], out: [k * R, 0] } }, { x: R, r: 0, s: 1, h: { in: [0, k * R], out: [0, 0] } }];
+  let off = 0; core.shapePoly(ballPts, 32).forEach((q) => { off = Math.max(off, Math.abs(Math.hypot(q[0], q[1]) - R)); });
+  ok(off < 0.01, 'two points with handles make a quarter of a Ø40 mm ball, round to within ' + off.toFixed(4) + ' mm (the same without handles is a straight chamfer)');
+  // handles never make the outline run back along the part, however far they're pulled
+  const wildH = core.shapePoly([{ x: 0, r: 10, h: { in: [0, 0], out: [500, 80] } }, { x: 30, r: 20, s: 1, h: { in: [-400, -90], out: [300, 5], split: true } }, { x: 60, r: 5, h: { in: [-200, 300], out: [0, 0] } }]);
+  ok(wildH.every((q, i) => !i || q[0] >= wildH[i - 1][0] - 1e-12) && wildH.every((q) => q[1] >= 0), 'handles pulled far past the next points: the outline still never runs back, never below the axis');
+  const f = core.shapeFix([{ x: 0, r: 5, h: { in: [3, 1], out: [-2, 4] } }, { x: 10, r: 5, h: 'x' }, { x: 20, r: 5, h: { in: [-1, 'a'], out: [2, 2], split: 1 } }]);
+  ok(f[0].h.in[0] === 0 && f[0].h.out[0] === 0 && f[0].h.out[1] === 4 && !f[1].h && f[2].h.in.join() === '0,0' && f[2].h.split === true, 'tidied: a handle on the chuck side never points forward, one on the tailstock side never back; nonsense is dropped');
+  const t = core.shapeTris(ballPts.concat([]).map((p) => p)), so = solid(core.shapeTris([{ x: 0, r: R, h: { in: [0, 0], out: [k * R, 0] } }, { x: R, r: 0, h: { in: [0, k * R], out: [0, 0] } }]));
+  ok(t.length > 0 && so.closed && near(so.vol / (2 / 3 * Math.PI * R * R * R), 1, 0.01), 'and its mesh is half a ball: ' + (so.vol / 1000).toFixed(2) + ' cm³');
+}
+
 // ---- the mesh
 {
   const dowel = core.shapeTris(P([[0, 12.5], [150, 12.5]])), s = solid(dowel), b = { lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] };

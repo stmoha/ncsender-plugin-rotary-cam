@@ -95,7 +95,7 @@ wrong mirrors anything asymmetric.
    in the units shown. Up and Down step it by 1 (Shift 10, Alt 0.1, Ctrl 0.001). A field
    that can't be read turns red and says why when you point at it.
    **Draw a turned shape instead of opening a file.** **New shape ▾** starts one from a
-   Dowel, Taper, Spindle, Candle stick, Handle or Pawn. It becomes the part: stock, tenons,
+   Dowel, Taper, Spindle, Candle stick, Vase or Pawn. It becomes the part: stock, tenons,
    every strategy, the checks, Simulate and project files work as for a file. You set its
    outline in the **Profile** view (a tab beside 3D), which shows the shape from the side
    with the stock dashed round it, the rotary axis down the middle and the tenons at the ends:
@@ -106,6 +106,15 @@ wrong mirrors anything asymmetric.
      (out from the rotary axis; **Diameter** shows Ø instead) are boxes on the drawing, and every
      point's are in **Part › Shape**. Typed sizes are kept as typed, fractions included (`1 3/8`).
      **Sizes on every point** writes them all on the drawing.
+   - **Handles** (advanced) gives the chosen point two handles, for when Smooth and Sharp don't
+     give the curve you want. Each handle sets which way the outline runs at the point (its
+     **slope**: 0° along the part, 90° straight out from the axis) and how far it holds that way
+     (its **reach**: longer makes a fuller curve). Drag their round ends in the drawing or type
+     the slope and reach in **Part › Shape**. They stay in one line, so the outline runs smoothly
+     through the point, until you turn **In line** off or hold Alt while dragging one; then each
+     moves on its own and the point is a corner. A handle never reaches past the next point.
+     Turning Handles on doesn't move the outline; **Take the handles off** goes back to Smooth
+     or Sharp.
    - **Double-click the outline** to add a point; double-click a point (or **Smooth** /
      **Sharp corner**) to choose whether the outline curves through it or turns a corner. Two
      sharp points make a straight line; two at the same X make a square shoulder. **Remove**
