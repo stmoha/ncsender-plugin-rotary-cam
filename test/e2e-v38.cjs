@@ -351,6 +351,12 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     await drag([152.4, 31.75], [152.4, 20]);
     s = await st();
     ok(near(s.pts[1].r, 13 * 25.4 / 16, 1e-6), 'a drag lands on sixteenths: ' + (s.pts[1].r / 25.4) + ' in');
+    await newShape('pawn');
+    s = await st();
+    ok(/^Pawn \| Drawn here · 2″ long · Ø0\.94″ max/.test(s.head) && !s.msgs.some((m) => /The shape is only Ø/.test(m)), 'a Pawn: ' + s.head + ', with no thin place to warn of');
+    const grp = () => page.$eval(sel('.rc-grp[data-grp=part] .rc-grps'), (e) => e.textContent), grp0 = await grp();
+    await type('[data-k="stock.dia"]', '1.5');
+    ok(/1\.5″ round$/.test(await grp()) && grp0 !== (await grp()), 'a stock size typed: the line under Part follows (' + grp0 + ' → ' + (await grp()) + ')');
     await page.screenshot({ path: path.join(outDir || 'out', 'v38.png') });
   } catch (e) {
     fails++; console.log('ERROR', e.message.split('\n')[0]);
