@@ -108,21 +108,23 @@ function solid(t) {
   const mb = core.placeMesh(core.shapeTris(pts), job.model, core.chuckLead(job)), wm = core.workMesh(job, mb), p = core.plan(job, wm);
   const ocl = await OCL(), cut = worker.makeCutters(ocl, job), rot = new Float32Array(wm.tris.length);
   const cutter = core.cutterOf(job, 'finish'), R = core.shapeReach(pts, cutter);
-  let worst = 0, n = 0, at = 0;
+  let worst = 0, n = 0, at = 0, steep = 0;
   for (let j = 0; j < p.nAng; j += 3) {
     const fin = worker.computeAngle(ocl, wm.tris, rot, job, p, j, cut).fin;
     for (let c = 0; c < fin.length; c++) {
       const x = core.finColX(job, p, j, c) - mb.min[0];
       if (!(x > cutter.maxR + 1 && x < R.len - cutter.maxR - 1) || !isFinite(fin[c])) continue;
-      // (beside a square shoulder the tip drops straight down: compare within 0.25 mm along the part)
-      const i0 = Math.round(x / R.dx), span = Math.ceil(0.25 / R.dx);
-      let d = Infinity;
-      for (let q = -span; q <= span; q++) d = Math.min(d, Math.abs(fin[c] - R.tip[i0 + q]));
+      // (not on steep stretches, like the drop beside a square shoulder: a hair along the part is a lot of height there)
+      const i0 = Math.round(x / R.dx), span = Math.ceil(0.5 / R.dx);
+      let lo = Infinity, hi = -Infinity;
+      for (let q = -span; q <= span; q++) { lo = Math.min(lo, R.tip[i0 + q]); hi = Math.max(hi, R.tip[i0 + q]); }
+      if (hi - lo > 0.5) { steep++; continue; }
+      const d = Math.abs(fin[c] - R.tip[i0]);
       if (d > worst) { worst = d; at = x; }
       n++;
     }
   }
-  ok(n > 500 && worst < 0.12, 'OpenCAMLib drops the ' + (2 * cutter.tipR).toFixed(2) + ' mm ' + cutter.shape + ' on the mesh within ' + worst.toFixed(3) + ' mm of where the outline says its tip goes (' + n + ' spots; worst at x ' + at.toFixed(1) + ')');
+  ok(n > 800 && worst < 0.06, 'OpenCAMLib drops the ' + (2 * cutter.tipR).toFixed(2) + ' mm ' + cutter.shape + ' on the mesh within ' + worst.toFixed(3) + ' mm of where the outline says its tip goes (' + n + ' spots; worst at x ' + at.toFixed(1) + '; ' + steep + ' on steep stretches left out)');
   console.log(fails ? fails + ' FAILED' : 'all passed');
   process.exit(fails ? 1 : 0);
 })();
