@@ -20,6 +20,11 @@ on every program before you cut.*
 to clear the inside of the coil (left), and Simulate shows it carved, open all the way
 through (right).*
 
+<p align="center"><img src="docs/images/draw-shape-handles.png" width="49%" alt="The Profile view in dark mode: a vase drawn in Rotary CAM, seen from the side in 3 inch square stock, with every point’s distance from the axis written on it. The chosen point has two handles, and their slope and reach are typed on the left."> <img src="docs/images/draw-shape-simulated.png" width="49%" alt="The same vase simulated: carved out of the square stock, smooth from foot to lip, still held at both ends."></p>
+
+*No model? Draw a turned shape right here: its outline in the Profile view, with every size
+on it (left), and the same vase simulated (right).*
+
 **New to it? Start with [MANUAL.md](MANUAL.md):** setting up the controller and the rotary, and what to check before the first carve.
 
 ## ⚠️ The fine print (worth the 30 seconds)
@@ -127,6 +132,9 @@ wrong mirrors anything asymmetric.
      **can't get all the way in** (a groove narrower than the bit, the inside of a square
      shoulder cut with a ball) the wood it leaves is drawn red, and a check says where and how
      much. Another check warns of a place thinner than 3/8″.
+
+     ![A pawn in the Profile view with the 1/4 inch ball sitting on its neck; the wood the ball can’t get to is red, and the check on the right says where and how much](docs/images/draw-shape-reach.png)
+
    - **Open…** a file and it's the part again; the shape is kept, and **New shape ▾ › Carry on
      with…** brings it back.
 
