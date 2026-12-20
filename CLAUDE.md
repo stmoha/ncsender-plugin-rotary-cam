@@ -109,6 +109,10 @@ A turns is the job's `a_sign`, set under Machine › Which way A turns.
   column at its own stock height (`stockCol` in `genRough`, from what Corners' last passes left:
   `cornersLeft` reads `p.corners.done`, written by `genCorners`). Over a band Corners goes as deep
   as over the part; only its holder (`cornerHold`) or a band's chamfer (`cornerFloor`) keeps it up. `test/relief-test.js`.
+- Corners › Carry on until the stock is round (`corners.round`, `cornerPlan`): after the four corners,
+  flats half way between the ones before, cut from what those left (`clipPoly`), until round within
+  `ROUND_TOL`. `p.corners.corners` is in cutting order, the first `faced` of them the corners.
+  `test/corners-test.js`, `test/e2e-v37.cjs`.
 - Probe dialog: each `data-part` is redrawn on its own, and a part inside another is compared
   without it (`partShell`), so a live readout never swaps the jog buttons under the pointer.
   Probe jobs resolve to where the machine stopped (`afterJob`: one status poll after

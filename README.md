@@ -193,6 +193,10 @@ wrong mirrors anything asymmetric.
    - **Corners** (square and rectangular stock only): locks A with each corner up and faces
      it flat with straight X passes, stepping in Y (3+1), turning the square into an
      octagon. Roughing then starts from the octagon, so it spends far less time in air.
+     **Carry on until the stock is round** goes on from there: flats half way between the
+     ones before, then half way between those, each a little narrower, until the stock is
+     a cylinder as wide as the stock, to within 0.1 mm (64 flats in all on 3″ stock, nearly
+     twice the passes). Roughing then starts from a round blank.
      It can use a bigger end mill than roughing; the same tool number means no tool change.
    - **Roughing:** flat end mill, spiral layers, leaving an allowance for finishing.
    - **Finishing:** one continuous spiral, with extra points on sharp features.
@@ -698,6 +702,8 @@ node test/probe-test.js                                    # Probe the chuck aga
 node test/e2e-v26.cjs out/                                 # the Probe the chuck dialog end to end, through the harness's /api/probe/start
 node test/setups-test.js                                   # setups: old jobs become one, any order gives the same moves, rest roughing, two setups
 node test/zones-test.js                                    # keep-out zones: Rotary CAM's two, the program check, routes round other zones
+node test/corners-test.js                                  # Corners › Carry on until the stock is round: the flats, how round, simulated
+node test/e2e-v37.cjs out/                                 # the same in the browser: the tick box, Generate
 node test/relief-test.js                                   # relief beside an end of the part: when, how deep, roughing and corners over it (corners as deep as over the part), 1/8" from the jaws, to the end of the stock
 node test/e2e-v32.cjs out/                                 # Make room for the collet nut at the ends, Jaws stick out past X's face, the check about the jaws
 node test/finish2-test.js                                  # rest finishing: a flat end mill after a tapered ball takes most of what it left, nothing cut into the part
