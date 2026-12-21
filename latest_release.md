@@ -1,12 +1,15 @@
-## Rotary CAM 0.17.0 (beta)
+## Rotary CAM 0.18.0 (beta)
 
-Simultaneous 4th-axis CAM inside ncSender: open an STL or STEP part or draw a turned shape, rough and finish it around the A axis, clean up what the rotary passes can't reach with indexed passes, simulate it against the stock, and load the G-code straight into ncSender. Install it from ncSender › Settings › Plugins, or with the ZIP below (Install Plugin); updates show there as *Update available*. New to it? Read the [manual](https://github.com/stmoha/ncsender-plugin-rotary-cam/blob/main/MANUAL.md) before the first carve, and air-cut the first program on a new setup.
+Simultaneous 4th-axis CAM inside ncSender: open an STL or STEP part or draw a shape, rough and finish it around the A axis, clean up what the rotary passes can't reach with indexed passes, simulate it against the stock, and load the G-code straight into ncSender. Install it from ncSender › Settings › Plugins, or with the ZIP below (Install Plugin); updates show there as *Update available*. New to it? Read the [manual](https://github.com/stmoha/ncsender-plugin-rotary-cam/blob/main/MANUAL.md) before the first carve, and air-cut the first program on a new setup.
 
-**New in 0.17.0**
-- **Draw from a model you already have.** **Model…**, in **New shape ▾** and in Part › Shape › Start again from, takes the outline of an STL or STEP file and gives you its points in the Profile view, to drag, type and reshape as if you’d drawn it here. It finds the axis the model is turned about, keeps square shoulders square, and uses as few points as follow the model closely (a notice says how closely). Holes aren’t in the outline. A model that isn’t round comes out round, and you’re told; use **Open…** to carve that one as it is.
-- **Flip ends** in the Profile view swaps which end of a drawn shape goes in the chuck.
+**New in 0.18.0**
+- **Drawn shapes don’t have to be round.** Under Part › Shape › **Cross-sections**, give any stretch of a shape flat sides (square, hexagon, octagon…), or make it oval, fluted, reeded or wavy. The rest stays round, so a table leg can have a square top.
+- **Twist** any of them along its length, either way. Two or three waves twisted make a barley twist, more make a rope.
+- **Four new shapes to start from:** Table leg, Barley twist, Fluted column and Oval handle.
+- A check says when the finishing cutter is too fat to reach the bottom of the hollows, and about how much it leaves.
 
 **Since 0.2.0**
+- 0.17.0: Model… starts a drawn shape from the outline of an STL or STEP file; Flip ends for a drawn shape
 - 0.16.0: draw a turned shape in the Profile view, no model needed (points, smooth curves, corners, handles), and see what the cutter can reach before generating; a new icon
 - 0.15.3: Corners can carry on until square stock is round; Corners goes as deep beside the ends of the part as over it
 - 0.15.2: the rotary drawn with ncSender's own model, keep-out zones as see-through boxes; flat Front, Top and End views (Ortho); the Keep-out Danger says how far the work zero moved and offers to move the zones; Save project asks where to save

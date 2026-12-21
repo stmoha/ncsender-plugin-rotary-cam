@@ -1,7 +1,7 @@
 # Rotary CAM (ncSender plugin)
 
 Simultaneous 4th-axis rotary CAM inside ncSender. Open an STL or STEP part, or draw a
-turned shape (a dowel, a taper, a spindle, a handle) right there, rough it
+shape (a dowel, a spindle, a table leg, a barley twist) right there, rough it
 with a flat end mill in spiral layers, finish it with one continuous spiral (ball, flat or tapered ball end mill), follow it with a
 second tool only where the first couldn't reach,
 clean up under overhangs with indexed (3+1) passes, and simulate the program against
@@ -100,7 +100,8 @@ wrong mirrors anything asymmetric.
    in the units shown. Up and Down step it by 1 (Shift 10, Alt 0.1, Ctrl 0.001). A field
    that can't be read turns red and says why when you point at it.
    **Draw a turned shape instead of opening a file.** **New shape ▾** starts one from a
-   Dowel, Taper, Spindle, Candle stick, Vase or Pawn, or from the outline of a **Model…**
+   Dowel, Taper, Spindle, Candle stick, Vase, Pawn, Table leg, Barley twist, Fluted column or
+   Oval handle, or from the outline of a **Model…**
    (below). It becomes the part: stock, tenons,
    every strategy, the checks, Simulate and project files work as for a file. You set its
    outline in the **Profile** view (a tab beside 3D), which shows the shape from the side
@@ -135,6 +136,22 @@ wrong mirrors anything asymmetric.
      holes aren't in it, and a model that isn't round comes out round (you're told when that
      happens; use **Open…** to carve it as it is). **Undo** brings back the shape before it.
    - **Flip ends** swaps which end of the shape goes in the chuck.
+   - **Cross-sections** (Part › Shape) make a stretch of the shape something other than round.
+     Add as many stretches as you like; each has a **From** and **To**, and the rest stays round:
+     - **Flat sides**: square, hexagon, octagon and so on. The outline is half the size across the
+       flats, so 1″ from the axis makes a 2″ square, and its corners stand out past the
+       outline (the stock has to hold them). One flat faces up at A0, in line with square stock.
+       **Corner radius** rounds the corners.
+     - **Oval**: the outline is the wide way, up at A0; **Narrow way** is the other as a % of it.
+     - **Flutes**: hollows cut in, with a strip of the round left between them.
+     - **Reeds**: round strands with sharp valleys between. **Waves**: strands and hollows that run
+       into each other.
+
+     **Twist** turns any of them round the axis along the stretch, in turns (0.25 is a quarter);
+     more than 0 winds like an ordinary screw, below 0 the other way. Two or three Waves twisted make
+     a barley twist, more make a rope. **Ease in over** lets it grow out of the round part instead
+     of starting at a shoulder. **Start turned** lines one stretch up with the next. A
+     check says when the finishing cutter is too fat for the hollows.
    - Point at the drawing to see the **finishing cutter sitting on the outline** there, with
      the X, the distance from the axis and the diameter under the pointer. Where the cutter
      **can't get all the way in** (a groove narrower than the bit, the inside of a square
@@ -759,6 +776,8 @@ node test/setups-test.js                                   # setups: old jobs be
 node test/zones-test.js                                    # keep-out zones: Rotary CAM's two, the program check, routes round other zones
 node test/shape-test.js                                    # New shape: the outline through its points, its mesh, what a cutter reaches, OpenCAMLib agrees
 node test/outline-test.js                                  # New shape › Model…: outlines taken from models: the axis, the sizes, few points, square shoulders
+node test/section-test.js                                  # cross-sections: flat sides, ovals, flutes, reeds, waves, twists: closed meshes, sizes, Flip ends, what a cutter leaves, OpenCAMLib against the maths
+node test/e2e-v40.cjs out/                                 # the same in the browser: the settings, Undo, the Profile view, a barley twist generated and simulated without a gouge
 node test/e2e-v39.cjs out/                                 # the same in the browser: both Model… buttons, STL and STEP, Flip ends, Undo, a file it can't read
 node test/e2e-v38.cjs out/                                 # the same in the browser: the menu, the Shape section, the Profile view, toolpaths, reload
 node test/corners-test.js                                  # Corners › Carry on until the stock is round: the flats, how round, simulated

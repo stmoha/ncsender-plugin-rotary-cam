@@ -40,3 +40,4 @@ jobs:
           node test/corners-test.js
           node test/shape-test.js
           node test/outline-test.js
+          node test/section-test.js

@@ -144,5 +144,12 @@ A turns is the job's `a_sign`, set under Machine › Which way A turns.
   along (`modelProfile`, exact at the mesh's vertices) and fits points to it (`fitShape`: corners
   and widest/thinnest places are always points, handles only where Smooth or Sharp would miss;
   past `OUTLINE_MAX` points it follows less closely). `test/outline-test.js`, `test/e2e-v39.cjs`.
+- Cross-sections of a drawn shape: `job.shape.secs`, stretches `{ kind, x0, x1 (null: to the end), n,
+  turns, at, fade, … }` tidied by `secFix`, never overlapping (`SEC_KINDS`, `secR` is the radius at an
+  angle, `shapeRings` the mesh's points, which follow the twist so corners stay sharp). For flat sides
+  the outline is half the size *across the flats*. Whatever scales or flips the points does `secs` too
+  (`secScale`, `secFlip`). With none, `shapeTris` is as it was. The UI is `secsHtml` / `secField` /
+  `pfSide`. `test/section-test.js`, `test/e2e-v40.cjs`. Screw threads are meant to be a cutting strategy
+  of their own (the bit follows the groove), not a cross-section.
 - The CI tests are in `.github/workflows/tests.yml`. Before a test ZIP, run them
   plus the e2e tests that touch what changed.

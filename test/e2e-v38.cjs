@@ -65,7 +65,7 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     ok(!s.on && !s.proftab && s.placing, 'to start with: no shape, no Profile view, Part placement as before');
     await page.click(sel('.rc-newshape')); await page.waitForTimeout(150);
     const menu = await page.$$eval(sel('.rc-shapepop button b'), (b) => b.map((x) => x.textContent));
-    ok(menu.join() === 'Dowel,Taper,Spindle,Candle stick,Vase,Pawn,Model…', 'New shape, beside Open: ' + menu.join(', '));
+    ok(menu.join() === 'Dowel,Taper,Spindle,Candle stick,Vase,Pawn,Table leg,Barley twist,Fluted column,Oval handle,Model…', 'New shape, beside Open: ' + menu.join(', '));
     await page.keyboard.press('Escape'); await page.waitForTimeout(100);
     ok(await page.$eval(sel('.rc-shapepop'), (p) => p.hidden), 'Esc shuts the menu');
 
