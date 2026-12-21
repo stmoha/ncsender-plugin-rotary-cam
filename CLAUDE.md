@@ -139,5 +139,10 @@ A turns is the job's `a_sign`, set under Machine › Which way A turns.
   `drawProfile` the Profile view's SVG). The model is fixed at axis x, centre origin, scale 1;
   Scale to fit scales the points. Opening a file only sets `on` false, so the points are kept.
   `test/shape-test.js`, `test/e2e-v38.cjs`.
+- Start again from › Model… (`shapeFromFile` in rotary-ui.js, `shapeFromModel` in cam-core):
+  picks the axis the model is roundest about (`roundAbout`), reads the farthest it reaches all
+  along (`modelProfile`, exact at the mesh's vertices) and fits points to it (`fitShape`: corners
+  and widest/thinnest places are always points, handles only where Smooth or Sharp would miss;
+  past `OUTLINE_MAX` points it follows less closely). `test/outline-test.js`, `test/e2e-v39.cjs`.
 - The CI tests are in `.github/workflows/tests.yml`. Before a test ZIP, run them
   plus the e2e tests that touch what changed.

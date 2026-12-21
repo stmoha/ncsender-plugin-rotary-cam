@@ -39,3 +39,4 @@ jobs:
           node test/relief-test.js
           node test/corners-test.js
           node test/shape-test.js
+          node test/outline-test.js

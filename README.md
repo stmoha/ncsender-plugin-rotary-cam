@@ -100,7 +100,8 @@ wrong mirrors anything asymmetric.
    in the units shown. Up and Down step it by 1 (Shift 10, Alt 0.1, Ctrl 0.001). A field
    that can't be read turns red and says why when you point at it.
    **Draw a turned shape instead of opening a file.** **New shape ▾** starts one from a
-   Dowel, Taper, Spindle, Candle stick, Vase or Pawn. It becomes the part: stock, tenons,
+   Dowel, Taper, Spindle, Candle stick, Vase or Pawn, or from the outline of a **Model…**
+   (below). It becomes the part: stock, tenons,
    every strategy, the checks, Simulate and project files work as for a file. You set its
    outline in the **Profile** view (a tab beside 3D), which shows the shape from the side
    with the stock dashed round it, the rotary axis down the middle and the tenons at the ends:
@@ -127,6 +128,13 @@ wrong mirrors anything asymmetric.
      drawing) takes back the last change.
    - **Length** (Shape) stretches or squeezes the whole shape; **Start again from** swaps in
      another starting shape.
+   - **Model…** (New shape ▾, or Start again from) takes the outline of a `.stl`, `.step` or `.stp`
+     file and gives you its points to change like any other shape's. The model is turned about the
+     axis it's roundest about, and the outline follows it closely with as few points as it can; a
+     notice says how closely. It's the farthest the model reaches from the axis at each place, so
+     holes aren't in it, and a model that isn't round comes out round (you're told when that
+     happens; use **Open…** to carve it as it is). **Undo** brings back the shape before it.
+   - **Flip ends** swaps which end of the shape goes in the chuck.
    - Point at the drawing to see the **finishing cutter sitting on the outline** there, with
      the X, the distance from the axis and the diameter under the pointer. Where the cutter
      **can't get all the way in** (a groove narrower than the bit, the inside of a square
@@ -750,6 +758,8 @@ node test/e2e-v26.cjs out/                                 # the Probe the chuck
 node test/setups-test.js                                   # setups: old jobs become one, any order gives the same moves, rest roughing, two setups
 node test/zones-test.js                                    # keep-out zones: Rotary CAM's two, the program check, routes round other zones
 node test/shape-test.js                                    # New shape: the outline through its points, its mesh, what a cutter reaches, OpenCAMLib agrees
+node test/outline-test.js                                  # New shape › Model…: outlines taken from models: the axis, the sizes, few points, square shoulders
+node test/e2e-v39.cjs out/                                 # the same in the browser: both Model… buttons, STL and STEP, Flip ends, Undo, a file it can't read
 node test/e2e-v38.cjs out/                                 # the same in the browser: the menu, the Shape section, the Profile view, toolpaths, reload
 node test/corners-test.js                                  # Corners › Carry on until the stock is round: the flats, how round, simulated
 node test/e2e-v37.cjs out/                                 # the same in the browser: the tick box, Generate
