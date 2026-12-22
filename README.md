@@ -466,8 +466,10 @@ wrong mirrors anything asymmetric.
    that goes through them. They're these boxes plus **Extra room round them** on every side
    but the one facing the part (the headstock zone stops 0.1 mm short of X0, which is 5/16″ in front of the jaw face, and the tailstock zone 0.1 mm past the end of the stock: ncSender draws a program from X0 before its first move), placed
    from the rotary's work zero (G54), and they follow the sizes and the stock length as you
-   change them. If the work zero moves away (a job on the table, say) they stay put and the
-   panel asks before moving them to it. One switched off in ncSender's settings stays off;
+   change them. Mounted the rotary somewhere else? **Probe the chuck** takes the
+   zones there with it. If the work zero moves any other way (a job on
+   the table, say) they stay put and the checks ask: **Move the zones to the rotary**, or
+   **Leave them**. One switched off in ncSender's settings stays off;
    deleting both there turns **Keep zones round the rotary** off. Every other zone (an ATC's,
    ones you drew) is left as it is: tool change routes go round them, and the program is
    checked against all of them, so a program ncSender would refuse to start is flagged here

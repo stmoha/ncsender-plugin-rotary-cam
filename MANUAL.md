@@ -161,7 +161,9 @@ part up with a dimension.
   on, Rotary CAM puts two keep-out zones in ncSender, round the chuck and headstock and round
   the live centre and tailstock, so ncSender won't jog into them or start a program that
   goes through them. They follow the sizes above and the stock length, plus **Extra room
-  round them**. They're placed from the work zero, so zero on the rotary first. If you had a
+  round them**. They're placed from the work zero, so zero on the rotary first. When you mount the
+  rotary somewhere else, probe the chuck again and
+  they go with it. If you zero another way, the checks ask whether to move them or leave them. If you had a
   zone of your own round the rotary, delete it in ncSender's settings once these look
   right (ncSender's toolpath view draws every zone). A zone of its own switched off there stays off. The program is
   checked against every zone in ncSender before you load it.

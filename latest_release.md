@@ -1,16 +1,14 @@
-## Rotary CAM 0.19.0 (beta)
+## Rotary CAM 0.19.1 (beta)
 
 Simultaneous 4th-axis CAM inside ncSender: open an STL or STEP part or draw a shape, rough and finish it around the A axis, clean up what the rotary passes can't reach with indexed passes, simulate it against the stock, and load the G-code straight into ncSender. Install it from ncSender › Settings › Plugins, or with the ZIP below (Install Plugin); updates show there as *Update available*. New to it? Read the [manual](https://github.com/stmoha/ncsender-plugin-rotary-cam/blob/main/MANUAL.md) before the first carve, and air-cut the first program on a new setup.
 
-**New in 0.19.0**
-- **The side panel has tabs: Part, CAM setups and Settings.** One is on show at a time, so there’s much less to scroll through. Each tab remembers what was open and where you were.
-- **One section open at a time** in Part and Settings: opening one shuts the last. Under its name, each section says what it’s set to, so you often needn’t open it.
-- **The stock and the setup** are on a line under the tabs, whichever one you’re on.
-- **Checks show you where to go.** A tab, section or strategy with something to look at gets a red or yellow dot, and most checks have a **Show…** link that takes you to the setting.
-- *Rotary & spindle* is now three shorter sections under Settings: **Chuck & headstock**, **Tailstock** and **Spindle** (*Spindle & keep-out zones* on ncSender Pro).
-- Settings, toolpaths and saved projects are the same as before; only where things are has changed.
+**New in 0.19.1**
+- **Mounted the rotary somewhere else? The checks now say when the keep-out zones aren't round it** (ncSender Pro), as soon as the work zero has moved, before there's a program. One click moves the zones to the rotary, or leaves them if G54 is just set for another job. Before, it was easy to miss.
+- *Probe the chuck* still takes the zones along by itself.
+- Toolpaths are the same as before.
 
 **Since 0.2.0**
+- 0.19.0: the side panel has tabs (Part, CAM setups, Settings) with one section open at a time; checks mark their tab and take you to the setting
 - 0.18.0: cross-sections on a drawn shape (flat sides, ovals, flutes, reeds and waves, twisted or not); Table leg, Barley twist, Fluted column and Oval handle to start from (didn’t come out on its own, so it’s new here too)
 - 0.17.0: Model… starts a drawn shape from the outline of an STL or STEP file; Flip ends for a drawn shape
 - 0.16.0: draw a turned shape in the Profile view, no model needed (points, smooth curves, corners, handles), and see what the cutter can reach before generating; a new icon

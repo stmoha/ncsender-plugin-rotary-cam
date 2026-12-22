@@ -152,6 +152,26 @@ fs.mkdirSync(outDir, { recursive: true });
     await mv.click();
     ok(await until(async () => Math.abs((await ours()).find((z) => /headstock/.test(z.id)).maxX - (-100.1)) < 1e-6), 'Move the zones to the rotary: they’re placed from the new work zero');
     ok(await until(async () => !(await page.isVisible(sel('[data-act=movezones]')))), 'and the button goes away');
+    // 0.19.1: the checks say so too, with no program made: Leave them, or move them
+    await H('/__test/machine', { machine: { g54: '-160.000,-90.000,-80.000,0.000', WCO: '-160.000,-90.000,-80.000' } });
+    await page.click(sel('[data-act=readmachine]'));
+    ok(await until(async () => (await page.isVisible(sel('.rc-zleave'))) && /aren.t round the rotary/.test(await notes())), 'the work zero moves with no program: the checks say the zones aren’t round the rotary');
+    const kept = await ours();
+    await page.click(sel('.rc-zleave'));
+    ok(await until(async () => !(await page.$(sel('.rc-zleave')))) && JSON.stringify(await ours()) === JSON.stringify(kept), 'Leave them: the check goes, the zones stay');
+    await page.click(sel('[data-act=readmachine]')); await page.waitForTimeout(1000);
+    ok(!(await page.$(sel('.rc-zleave'))), 'and it doesn’t ask again with the zero where it is');
+    // moved again (the rotary mounted elsewhere): it asks again; there, then back
+    for (const [x, y] of [[-130, -70], [-100, -50]]) {
+      const o = x + '.000,' + y + '.000,-80.000';
+      await H('/__test/machine', { machine: { g54: o + ',0.000', WCO: o } });
+      await page.click(sel('[data-act=readmachine]'));
+      await page.waitForSelector(sel('.rc-zmove'), { timeout: 8000 });
+      if (x === -130) await page.screenshot({ path: path.join(outDir, 'v30-moved.png') });
+      await page.click(sel('.rc-zmove'));
+      ok(await until(async () => Math.abs((await ours()).find((z) => /headstock/.test(z.id)).maxX - (x - 0.1)) < 1e-6), 'Move the zones to the rotary, from the check: they go round X' + x + ' Y' + y);
+      ok(await until(async () => !(await page.$(sel('.rc-zmove')))), 'and the check goes');
+    }
     // 0.15.2: zeroed again within 1 mm (probing again, say): the zones follow by themselves, or
     // X0 could land inside the headstock zone, which stops 0.1 mm short of it
     await H('/__test/machine', { machine: { g54: '-100.500,-50.000,-80.000,0.000', WCO: '-100.500,-50.000,-80.000' } });

@@ -1,4 +1,2 @@
-v0.19.0
-The side panel is tidier: **Part**, **CAM setups** and **Settings** are now tabs, with one section open at a time. Checks show which tab they're about and take you to the setting.
-
-Also new: drawn shapes can have flat sides, ovals, flutes and twists, so table legs and barley twists.
+v0.19.1
+Mounted the rotary somewhere else on the table? The checks now tell you when the keep-out zones aren't round it, and one click moves them there (ncSender Pro). Probing the chuck still moves them by itself.
