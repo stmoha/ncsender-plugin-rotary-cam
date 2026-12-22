@@ -378,10 +378,11 @@ wrong mirrors anything asymmetric.
        has no angle for a V bit, so it's read from the tool's name (*60° V-bit*) or typed.
      - The picture shows one groove with the bit in it and a dot for each trip. Under the
        settings: how it's cut, what you get, and the sizes for the nut.
-     - Threads only cuts the grooves, so it starts from a rod of the thread's size. When that's
-       not what you have, a check offers **Set the stock to a Ø… dowel** (the stock and a shape
-       drawn here become that dowel, and the strategies that would make it round can be removed)
-       or **Turn the part to Ø…** (keeps a bigger blank and has the strategies above turn it down).
+     - Threads only cuts the grooves, so the part has to be the thread's size first. When it isn't,
+       a check offers **Make the dowel Ø…**, which resizes a shape drawn here. The stock stays as
+       it is: Corners, Roughing and Finishing cut a square blank down to that dowel. Only if
+       your wood is already a round dowel of that size, press **My stock is a round Ø… dowel**
+       instead: the stock is set to it, and a check says which strategies aren't needed.
    - **Parting:** after finishing, cuts each tenon down to its diameter along its whole
      length (spiralling in), ready to cut the part free. The tenons set where and how thin
      (Tenons: ends, diameter, length), so Parting only has its tool, feeds and depth per

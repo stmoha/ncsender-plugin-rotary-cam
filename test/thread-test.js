@@ -140,7 +140,7 @@ async function layers() {
   ok(await said({ d: 0 }, /^Threads diameter must be more than 0/), 'no diameter');
   ok(!(await said({}, /./)), 'and nothing about one that’s right');
   r = await run({}, null, 33);
-  ok(r.warns.some((w) => /^Threads: No strategy turns the stock round before the thread, so it has to be a Ø63 mm dowel/.test(w)), 'nothing turns a bigger stock down first: it has to be a dowel');
+  ok(r.warns.some((w) => /^Threads: Nothing cuts the stock down to Ø63 mm before the thread/.test(w)), 'nothing turns a bigger stock down first: it says so');
   // ---- what it's cut on: the stock itself, or what the strategies above turn it down to
   const on = (types, stock, rodR, over) => {
     const t = Object.assign(core.newStrategy('thread'), over), saved = { units: 'mm', stock, tailstock_x: 140, tenons: { enabled: false }, model: { part_start_x: 30, centre: 'origin' }, setups: [{ id: 'u', name: 'S', list: types.map((q) => q === 'thread' ? t : core.newStrategy(q)) }] };
@@ -152,7 +152,7 @@ async function layers() {
   let q = on(['thread'], dowel, R0);
   ok(q.w.stockOk && !q.n.length && !q.p.some((m) => /Stock diameter/.test(m)) && Math.abs(q.min.dia - 2 * R0) < 0.01, 'a dowel of exactly the thread’s size is enough stock: nothing to say ' + JSON.stringify([q.w.stockOk, q.n, q.p, q.min.dia]));
   q = on(['corners', 'rough', 'thread'], { shape: 'square', width: 70 }, 31.75);
-  ok(q.n[0].k === 'size' && /start from a dowel that size, or turn the part down/.test(q.n[0].text) && q.w.dowel, 'a square blank and a part too thick: a dowel, or turn it down');
+  ok(q.n[0].k === 'size' && /has to be shaped to that size first/.test(q.n[0].text) && q.n.length === 1, 'a square blank and a part too thick: the part has to be shaped to size, not a word about the stock');
   q = on(['corners', 'rough', 'thread'], { shape: 'square', width: 70 }, R0);
   ok(!q.n.length, 'a square blank turned down to the right size: nothing to say');
   q = on(['corners', 'rough', 'thread'], dowel, R0);

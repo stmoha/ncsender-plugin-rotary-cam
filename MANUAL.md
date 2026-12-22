@@ -366,9 +366,9 @@ Then zero (or measure) Z with the first tool, as above.
      at any diameter. Air-cut a new pattern before the first real cut.
    - **Threads** cuts a screw thread on a plain round rod: a vise screw, a clamp, a threaded
      dowel or leg. Pick a **Kind** and a **Size**, or type your own sizes and **Save to My
-     threads**. It's cut on a round dowel a touch under the thread's size: the check says exactly,
-     and **Set the stock to a Ø… dowel** sets it up. Or start from a bigger blank and have
-     Roughing and Finishing make the rod first (**Turn the part to Ø…**).
+     threads**. Draw a dowel, and have Roughing and Finishing cut your blank down
+     to it first. It has to be a touch under the thread's size: a check says exactly, and **Make
+     the dowel Ø…** resizes the shape for you.
      A V bit with the thread's own angle works best. Before a real one:
      - **Check which way A turns** (Settings › Machine). If it's wrong, a right-hand thread
        comes out left-hand.

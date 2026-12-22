@@ -101,17 +101,25 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     await page.evaluate(() => { const r = document.querySelector('#rcam-root .rc-simpos'); r.value = '9990'; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); });
     await page.waitForTimeout(6000);
     await shot('5-sim' + (dark ? '-dark' : ''));
-    // a dowel for the stock, from the warning; Make the part fit's other half
+    // the shape made the thread's size from the warning, the stock left alone
+    await page.evaluate(() => { const s = window.RotaryCam.__state.job.stock; s.shape = 'square'; s.width = 73.66; });
     await page.evaluate(() => document.querySelector('#rcam-root [data-tab="3d"]').click());
     await pick('#rc-th-kind', 'vise'); await pick('#rc-th-size', 'vise-2.5x2'); await type('x0', ''); await type('x1', '');
     const job = () => page.evaluate(() => { const S = window.RotaryCam.__state; return { stock: S.job.stock, rmax: S.mesh.rmax, types: S.job.setups[S.job.setup | 0].list.map((x) => x.type), lines: (window.RotaryCam.pathIds || []).length, top: document.querySelector('#rcam-root .rc-sb2').innerHTML }; });
     let j = await job();
     ok(j.lines === 0, 'the old toolpaths leave the 3D view when the thread changes');
     const btns = await page.$$eval(sel('.rc-msgs [data-th-do]'), (b) => b.map((x) => x.textContent));
-    ok(btns.join() === 'Set the stock to a Ø2.48″ dowel,Turn the part to Ø2.48″', 'the warning offers the dowel first: ' + btns.join(' | ')); await shot('6-dowel' + (dark ? '-dark' : ''));
-    await page.click(sel('.rc-msgs [data-th-do=dowel]')); await page.waitForTimeout(700); j = await job(); s = await st();
-    ok(j.stock.shape === 'round' && Math.abs(j.stock.dia - 63) < 0.01 && Math.abs(j.rmax - 31.5) < 0.01 && !s.problems.length, 'the stock is that dowel, and so is the part: ' + JSON.stringify(j.stock) + (s.problems[0] || ''));
-    ok(!/rc-short[^>]*>[^<]*Ø/.test(j.top), 'and it counts as thick enough at the top');
+    ok(btns.join() === 'Make the dowel Ø2.48″,My stock is a round Ø2.48″ dowel', 'the warning offers to make the dowel the right size: ' + btns.join(' | ')); await shot('6-dowel' + (dark ? '-dark' : ''));
+    await page.click(sel('.rc-msgs [data-th-do=fit]')); await page.waitForTimeout(700); j = await job(); s = await st();
+    ok(j.stock.shape === 'square' && j.stock.width === 73.66 && Math.abs(j.rmax - 31.5) < 0.01 && !s.problems.length && !s.msgs.some((m) => /isn’t the thread’s diameter/.test(m)), 'the shape is, all along, and the stock is still the square blank: ' + JSON.stringify(j.stock) + (s.problems[0] || ''));
+    await shot('6b-shaped' + (dark ? '-dark' : ''));
+    // a round stock that's the thread's size, set by hand: nothing left to turn
+    await type('fit', '0'); await page.click(sel('.rc-msgs [data-th-do=dowel]')); await page.waitForTimeout(600); j = await job(); s = await st();
+    ok(j.stock.shape === 'round' && Math.abs(j.stock.dia - 63.5) < 0.01 && Math.abs(j.rmax - 31.75) < 0.01 && !s.problems.length, 'My stock is a round dowel: the stock and the shape are that dowel: ' + JSON.stringify(j.stock));
+    await type('fit', '0.0197'); await page.click(sel('.rc-msgs [data-th-do=fit]')); await page.waitForTimeout(600);
+    await page.selectOption(sel('[data-k="stock.shape"]'), 'round'); await page.waitForTimeout(400);
+    await page.fill(sel('[data-k="stock.dia"]'), '2.4803'); await page.press(sel('[data-k="stock.dia"]'), 'Tab'); await page.waitForTimeout(500); j = await job(); s = await st();
+    ok(!s.problems.length && !/rc-short[^>]*>[^<]*Ø/.test(j.top), 'a round stock of that size, typed in, is thick enough' + (s.problems[0] ? ': ' + s.problems[0] : ''));
     ok(s.msgs.some((m) => /already a Ø2.48″ dowel, so Roughing and Finishing aren’t needed/.test(m)), 'Roughing and Finishing aren’t needed now: it says so'); await shot('7-dowel-set' + (dark ? '-dark' : ''));
     await page.click(sel('.rc-msgs [data-th-do=only]')); await page.waitForTimeout(700); j = await job(); s = await st();
     ok(j.types.join() === 'thread' && !s.msgs.some((m) => /^Threads/.test(m) && /dowel|diameter/.test(m)), 'removed: only Threads is left, and nothing more about its size (' + j.types.join() + ' ' + s.msgs.filter((m) => /^Threads/.test(m)).join(' | ') + ')');
