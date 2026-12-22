@@ -154,7 +154,15 @@ A turns is the job's `a_sign`, set under Machine › Which way A turns.
   angle, `shapeRings` the mesh's points, which follow the twist so corners stay sharp). For flat sides
   the outline is half the size *across the flats*. Whatever scales or flips the points does `secs` too
   (`secScale`, `secFlip`). With none, `shapeTris` is as it was. The UI is `secsHtml` / `secField` /
-  `pfSide`. `test/section-test.js`, `test/e2e-v40.cjs`. Screw threads are meant to be a cutting strategy
-  of their own (the bit follows the groove), not a cross-section.
+  `pfSide`. `test/section-test.js`, `test/e2e-v40.cjs`. Screw threads are a cutting strategy
+  of their own (below), not a cross-section.
+- Threads (`thread` strategy; "threads" block in cam-core): the sizes are on the strategy (`threadApply` from a
+  preset or My threads, `job.my_threads`), `x0`/`x1` from the part's chuck end. `threadOn` places it, `threadRadius` is the
+  one description of the finished surface: the 3D view's mesh (`threadTris`) and the simulation's target
+  (`Sim.cutThreads`, only once the program has a thread op) both come from it. The part's own mesh stays the plain rod, so
+  other strategies never see grooves. Hand: right-hand is x = −c·θ (θ from +Z toward +Y), so which way X goes as A counts up
+  depends on `hand` and `a_sign`. The bit is `cutterOf` shape `vee`, `[v bit: …]` in the program, cut exactly by `veeRay` in
+  cam-sim. `threadProblems` stop Generate; `threadNotes` show live with their buttons (`threadMsgs`).
+  `test/thread-test.js`, `test/e2e-v42.cjs`.
 - The CI tests are in `.github/workflows/tests.yml`. Before a test ZIP, run them
   plus the e2e tests that touch what changed.

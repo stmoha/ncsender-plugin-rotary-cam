@@ -347,7 +347,7 @@ Then zero (or measure) Z with the first tool, as above.
    inside of a curl). Set it to 0 to keep the tool above the axis everywhere.
 3. **Tenons:** a stub at each end that holds the part to the rest of the stock.
 4. **CAM setups:** a setup is a list of strategies that run top to bottom: Corners (square
-   stock), Roughing, Finishing, Indexed, Parting. Add them with **+ Add a strategy**, drag
+   stock), Roughing, Finishing, Indexed, Threads, Parting. Add them with **+ Add a strategy**, drag
    them into order, copy or remove them; the same kind can come twice. A part can have more
    than one setup (**New**, **Copy**) to try different ways of cutting it; Generate makes
    the one on show. Pick each tool from ncSender's Tool Library where you can.
@@ -364,6 +364,18 @@ Then zero (or measure) Z with the first tool, as above.
      blank whose grain runs along the rotary, which leaves wood cleaner. The turn between
      lines follows the part's width, so the lines are a stepover apart at the widest spot
      at any diameter. Air-cut a new pattern before the first real cut.
+   - **Threads** cuts a screw thread on a plain round rod: a vise screw, a clamp, a threaded
+     dowel or leg. Pick a **Kind** and a **Size**, or type your own sizes and **Save to My
+     threads**. Roughing and Finishing have to make the rod first, a touch under the thread's
+     size (the check says exactly; **Make the part fit** does it for a shape drawn here).
+     A V bit with the thread's own angle works best. Before a real one:
+     - **Check which way A turns** (Settings › Machine). If it's wrong, a right-hand thread
+       comes out left-hand.
+     - **Calibrate A** ($103). Every trip has to land in the groove of the one before, so an
+       A that's a little off shows in a thread before it shows anywhere else.
+     - **Air-cut it**, then cut a short piece on scrap and try it in the nut. If it's tight,
+       raise **Make it smaller by**.
+     - Use straight-grained hardwood. Small threads crumble in soft wood.
    - **Parting** cuts the tailstock end first: the chuck end drives the part, so it stays
      whole until the other end is done. **One cut only** makes a single slot, a cutter
      wide, right beside the part, and leaves the rest of the tenon thick.

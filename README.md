@@ -245,8 +245,8 @@ wrong mirrors anything asymmetric.
      everything under Part and Settings. **New**, **Copy** (to try a variation) and
      **Delete** are beside its name; click a setup's button to show it. **Generate** makes
      the program for the setup on show.
-   - **+ Add a strategy** picks Corners, Roughing, Finishing, Indexed or Parting. New ones
-     go in above Parting (Corners at the top). The same kind can come more than once: a
+   - **+ Add a strategy** picks Corners, Roughing, Finishing, Indexed, Threads or Parting.
+     New ones go in above Parting (Corners at the top). The same kind can come more than once: a
      second Finishing with a smaller tool, say. Repeats are numbered (*Finishing 2*) and
      draw in a lighter or darker shade of the kind's colour.
    - **Drag** a strategy by its header to change the order (or focus its grip and press
@@ -260,7 +260,7 @@ wrong mirrors anything asymmetric.
      the corners and creases the first tool couldn't. A new second Roughing or Finishing
      starts as Rest with a 1/8″ flat end mill on the next free tool number.
    - Odd orders get a note in plain words under the list: Finishing before Roughing,
-     Corners after Roughing, Parting not last, Rest with nothing before it.
+     Corners after Roughing, Threads before Finishing, Parting not last, Rest with nothing before it.
    - Jobs from before 0.13.0 open as one setup of the operations they had on, in their
      old order; Rest finishing becomes a second Finishing set to Rest.
 
@@ -357,6 +357,27 @@ wrong mirrors anything asymmetric.
      in the 3D view to change its angle (5° steps, Shift for 1°), ✕ removes one, and **+ A**
      adds the angle the A slider is at: turn the part until the spot you want faces straight
      up, then press it. Changing the angles the calculation picked makes them your own.
+   - **Threads:** a screw thread on a plain round stretch of the part. The bit points at the
+     axis and follows the groove round while A turns, a little deeper each trip. A groove
+     wider than the bit is cut from side to side.
+     - **Kind** and **Size** fill in the sizes: wooden vise screws, the sizes metal vise screws
+       are sold in, wood taps you can buy (European and inch), Acme (ASME B1.5), trapezoidal
+       (DIN 103), UNC and metric M. The line under them says where a size comes from: some are
+       standards, some are only what a maker sells, with an angle of our choosing.
+     - Every size can be changed: **Outside diameter**, **Threads per inch** (or **Pitch**),
+       **Starts**, **Turns** (right- or left-hand), **Shape**, **Angle**, **Depth**, **Flat on
+       top**, and **Make it smaller by** (taken off the diameter so it turns in its nut).
+       **Save to My threads** keeps a custom one for any part.
+     - **From** and **To** are measured from the part's chuck end; empty is the end of the part.
+       Each end can **fade out**, **stop in a groove**, or have a **chamfer** (only at the very
+       end of the part).
+     - **Tool:** a V bit with the thread's angle is quickest and smoothest. A narrower one, or a
+       small flat end mill for Acme and trapezoidal, works from side to side. The Tool Library
+       has no angle for a V bit, so it's read from the tool's name (*60° V-bit*) or typed.
+     - The picture shows one groove with the bit in it and a dot for each trip. Under the
+       settings: how it's cut, what you get, and the sizes for the nut.
+     - Threads only cuts the grooves. The part has to be the thread's size already; a check
+       says so, and **Make the part fit** changes a shape drawn here.
    - **Parting:** after finishing, cuts each tenon down to its diameter along its whole
      length (spiralling in), ready to cut the part free. The tenons set where and how thin
      (Tenons: ends, diameter, length), so Parting only has its tool, feeds and depth per
@@ -806,6 +827,7 @@ node test/e2e-v22.cjs test/slot_test.step out/             # Deepest below the a
 node test/e2e-v23.cjs test/chin_test.step out/             # flat end mills for finishing and Indexed: Shape, the Tool list, Generate
 node test/e2e-v24.cjs test/chin_test.step out/             # tool sizes and pass settings dimensioned in 3D; the view closes in and goes back
 node test/e2e-v25.cjs test/coil.stl out/                   # Simulate shows the inside of a part open down the middle
+node test/e2e-v42.cjs out/                                 # Threads: sizes, My threads, checks, 3D view, program, simulation
 node test/e2e-v27.cjs test/coil.stl out/                   # Finishing along the part, Parting's One cut only (tailstock end first), Simulate draws the part where it's cut to size
 node test/e2e-v28.cjs test/horn.stl test/coil.stl out/     # the same job on another computer: the part and toolpaths follow through ncSender
 node test/e2e-v29.cjs test/slot_test.step out/             # setups: groups, strategies to add, drag and set to rest, Generate, Simulate, a second setup, kept on reopening

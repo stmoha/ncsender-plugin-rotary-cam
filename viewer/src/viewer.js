@@ -8,7 +8,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const DEG = Math.PI / 180;
-export const OP_COLORS = { corners: '#a78bfa', rough: '#f59e0b', finish: '#38bdf8', finish2: '#2dd4bf', index: '#facc15', parting: '#f472b6' };
+export const OP_COLORS = { corners: '#a78bfa', rough: '#f59e0b', finish: '#38bdf8', finish2: '#2dd4bf', index: '#facc15', thread: '#fb7185', parting: '#f472b6' };
 export const TENON_COLOR = '#4ade80';
 
 function textSprite(text, color, size = 34) {
@@ -675,6 +675,22 @@ export function create(container, opts = {}) {
       holder(tool, so);
       return tool;
     }
+    if (t.vee) {
+      // a V bit: its flat tip, the cone out to its full width, a little of that, then a shank
+      const top = (tr - t.vee.tip) / t.vee.k, fl = Math.min(so, top + Math.max(1, tr * 0.2)), rs = Math.min(tr, 3.175);
+      const pts = [[0, 0], [t.vee.tip, 0], [tr, top], [tr, fl], [0, fl]].map((q) => new THREE.Vector2(q[0], q[1]));
+      const cone = new THREE.Mesh(new THREE.LatheGeometry(pts, 40), flutes);
+      cone.rotation.x = Math.PI / 2; cone.userData.part = 'flutes';
+      tool.add(cone);
+      if (so > fl) {
+        const shank = new THREE.Mesh(new THREE.CylinderGeometry(rs, rs, so - fl, 32), mats.shank);
+        shank.rotation.x = Math.PI / 2; shank.position.z = (fl + so) / 2; shank.userData.part = 'shank';
+        tool.add(shank);
+      }
+      tool.userData.cut = { tr, len: fl, ball: false, taper: 0, rs: tr, top: fl, so };
+      holder(tool, so);
+      return tool;
+    }
     if (ball) {
       const b = new THREE.Mesh(new THREE.SphereGeometry(tr, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), flutes);
       b.rotation.x = Math.PI / 2; b.position.z = tr; b.userData.part = 'flutes';
@@ -864,7 +880,7 @@ export function create(container, opts = {}) {
   }
   // the tool doing the cutting at this moment, in machine coordinates
   function simToolAt(t, which, x, y, z) {
-    const key = t ? which + ':' + t.dia + ':' + t.ball + ':' + (t.taper || 0) + ':' + (t.shank || 0) + ':' + (t.stickout || 0) : '';
+    const key = t ? which + ':' + t.dia + ':' + t.ball + ':' + (t.taper || 0) + ':' + (t.shank || 0) + ':' + (t.stickout || 0) + ':' + (t.vee ? t.vee.tip + '/' + t.vee.k : '') : '';
     if (key !== simToolKey) {
       if (simTool) { scene.remove(simTool); disposeTree(simTool); simTool = null; }
       simToolKey = key;
@@ -1102,7 +1118,7 @@ export function create(container, opts = {}) {
   let zoomBack = null, camMoved = false;
   function highlight(key, text, refit = true, zoom = false) {
     hl.key = key || null; hl.text = text || '';
-    const detail = !!key && DETAIL.test(key.replace(/^(corners|rough|finish|finish2|index|parting)./, 'op.'));
+    const detail = !!key && DETAIL.test(key.replace(/^(corners|rough|finish|finish2|index|thread|parting)./, 'op.'));
     if (zoomBack && (!key || (zoom && !detail))) { if (!camMoved) setCamera(zoomBack); zoomBack = null; }
     let any = false;
     try { any = applyHighlight(refit); } catch (e) { clearHighlight(); hl.key = null; requestRender(); return false; }
@@ -1142,7 +1158,7 @@ export function create(container, opts = {}) {
     const td = tool && tool.userData.dims, tp = tool && tool.position;
     const toolParts = (want) => (tool ? tool.children.filter((c) => want(c.userData.part)) : []);
     // the tool on show is the operation being edited (a setting of another operation, only hovered, draws nothing on it)
-    const kop = (key.match(/^(corners|rough|finish|finish2|index|parting)./) || [])[1], mine = !kop || kop === op;
+    const kop = (key.match(/^(corners|rough|finish|finish2|index|thread|parting)./) || [])[1], mine = !kop || kop === op;
     const cutter = (p) => p !== 'nut' && p !== 'spindle', tc0 = mine && tool ? tool.userData.cut : null, st = (setup.steps && setup.steps[op]) || {};
     // a see-through outline of the cutter's end at (x, y), tip at z: where the next pass or layer goes
     const ghost = (x, y, z, h = Math.max(tc0.tr, 1)) => {
@@ -1154,7 +1170,7 @@ export function create(container, opts = {}) {
       const r = tc0.tr, m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, Math.max(0.05, z1 - z0), 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(theme.accent), transparent: true, opacity: 0.6, depthTest: false }));
       m.rotation.x = Math.PI / 2; m.position.set(x, y, (z0 + z1) / 2); m.renderOrder = 29; hlGroup.add(m);
     };
-    const k = key.replace(/^(corners|rough|finish|finish2|index|parting)./, 'op.');
+    const k = key.replace(/^(corners|rough|finish|finish2|index|thread|parting)./, 'op.');
     // at:x0,x1 — a place along the part named in a check (X from the jaw face, mm): a band
     // round the stock there, and how far it is from the jaw face. text: its label(s), a|b
     const at = key.match(/^at:(-?[\d.]+),(-?[\d.]+)$/);

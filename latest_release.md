@@ -1,13 +1,18 @@
-## Rotary CAM 0.19.1 (beta)
+## Rotary CAM 0.20.0 (beta)
 
 Simultaneous 4th-axis CAM inside ncSender: open an STL or STEP part or draw a shape, rough and finish it around the A axis, clean up what the rotary passes can't reach with indexed passes, simulate it against the stock, and load the G-code straight into ncSender. Install it from ncSender › Settings › Plugins, or with the ZIP below (Install Plugin); updates show there as *Update available*. New to it? Read the [manual](https://github.com/stmoha/ncsender-plugin-rotary-cam/blob/main/MANUAL.md) before the first carve, and air-cut the first program on a new setup.
 
-**New in 0.19.1**
-- **Mounted the rotary somewhere else? The checks now say when the keep-out zones aren't round it** (ncSender Pro), as soon as the work zero has moved, before there's a program. One click moves the zones to the rotary, or leaves them if G54 is just set for another job. Before, it was easy to miss.
-- *Probe the chuck* still takes the zones along by itself.
-- Toolpaths are the same as before.
+**New in 0.20.0**
+- **Threads: cut a wooden screw.** A new strategy that cuts a screw thread on a plain round rod, for vise screws, clamps, threaded dowels and legs.
+- **65 sizes to pick from**, inch and metric: wooden vise screws, the sizes metal vise screws are sold in, wood taps you can buy for the nut, Acme, trapezoidal, UNC and metric M. Or type your own and keep it under My threads.
+- Right- or left-hand, up to 4 starts, and ends that fade out, stop in a groove or have a chamfer.
+- Works with a V bit of the thread's angle, a narrower one, or a small flat end mill for Acme and trapezoidal. It shows the bit in the groove, how it will be cut and what size to make the nut.
+- The thread shows on the part in 3D, and Simulate checks it like everything else.
+- **Before the first one:** check which way A turns (Settings › Machine), since a wrong setting makes a left-hand screw. Air-cut it, then try a short piece on scrap in its nut.
+- Toolpaths without Threads are the same as before.
 
 **Since 0.2.0**
+- 0.19.1: the checks say when the keep-out zones aren't round the rotary, and one click moves them or leaves them
 - 0.19.0: the side panel has tabs (Part, CAM setups, Settings) with one section open at a time; checks mark their tab and take you to the setting
 - 0.18.0: cross-sections on a drawn shape (flat sides, ovals, flutes, reeds and waves, twisted or not); Table leg, Barley twist, Fluted column and Oval handle to start from (didn’t come out on its own, so it’s new here too)
 - 0.17.0: Model… starts a drawn shape from the outline of an STL or STEP file; Flip ends for a drawn shape

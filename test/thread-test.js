@@ -130,6 +130,14 @@ function handOf(r) {
   let want = 0; const N = 400; for (let i = 0; i < N; i++) for (let j = 0; j < 90; j++) want += Math.pow(core.threadRadius(r.o, r.o.x0 + (i + 0.5) / N * len, j * Math.PI / 45), 2) / 2 * Math.PI / 45 * len / N;
   ok(Math.abs(vol / want - 1) < 0.01, `its faces all look outward and close it up (volume ${(vol / want * 100).toFixed(1)}%)`);
 
+  // ---- with Parting after it, and tenons: neither gets in the other's way
+  r = await run({ x0: 5, x1: null, tail: 'chamfer' }, { tenons: { enabled: true, ends: 'both', same: true, chuck: { dia: 20, depth: 5, len: 12 }, tailstock: { dia: 20, depth: 5, len: 12 } } });
+  { const u = JSON.parse(JSON.stringify(r.job)); u.setups[0].list.push(core.newStrategy('parting', { tool_length: 40, stickout: 60 }));
+    const job = core.prepareJob(u); core.migrateSetups(job, u); const mb = r.mb, wm = core.workMesh(job, mb);
+    const res = await core.runSetup(job, mb, wm, 'rod', { Sim: Sm }), prog = core.buildSteps(job, res.steps, 'rod', null, () => {}, {}), pp = Sm.parseProgram(prog.gcode, job), sim = new Sm.Sim(job, mb, pp); let bad = 0;
+    sim.runTo(pp.count, () => bad++);
+    ok(pp.ops.map((o) => o.name).join() === 'thread,parting' && !bad && !sim.gouges(0.1).count, 'Parting runs after it: no gouges, no cutting rapids (' + bad + ', ' + sim.gouges(0.1).count + ')'); }
+
   // ---- order, and a job saved without Threads
   const j2 = core.prepareJob(core.deepMerge(core.DEFAULTS, {})); core.migrateSetups(j2, null);
   ok(!core.curSetup(j2).list.some((s) => s.type === 'thread'), 'older jobs don’t get a thread they never had');
