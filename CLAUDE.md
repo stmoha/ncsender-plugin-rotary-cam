@@ -162,7 +162,7 @@ A turns is the job's `a_sign`, set under Machine › Which way A turns.
   (`Sim.cutThreads`, only once the program has a thread op) both come from it. The part's own mesh stays the plain rod, so
   other strategies never see grooves. Hand: right-hand is x = −c·θ (θ from +Z toward +Y), so which way X goes as A counts up
   depends on `hand` and `a_sign`. The bit is `cutterOf` shape `vee`, `[v bit: …]` in the program, cut exactly by `veeRay` in
-  cam-sim. `threadProblems` stop Generate; `threadNotes` show live with their buttons (`threadMsgs`).
+  cam-sim. A V bit shorter than the groove goes down in layers (`threadTrips`), its straight part only where the layer above cleared. `threadProblems` stop Generate; `threadNotes` show live with their buttons (`threadMsgs`).
   `test/thread-test.js`, `test/e2e-v42.cjs`.
 - The CI tests are in `.github/workflows/tests.yml`. Before a test ZIP, run them
   plus the e2e tests that touch what changed.

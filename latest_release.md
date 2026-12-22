@@ -6,7 +6,7 @@ Simultaneous 4th-axis CAM inside ncSender: open an STL or STEP part or draw a sh
 - **Threads: cut a wooden screw.** A new strategy that cuts a screw thread on a plain round rod, for vise screws, clamps, threaded dowels and legs.
 - **65 sizes to pick from**, inch and metric: wooden vise screws, the sizes metal vise screws are sold in, wood taps you can buy for the nut, Acme, trapezoidal, UNC and metric M. Or type your own and keep it under My threads.
 - Right- or left-hand, up to 4 starts, and ends that fade out, stop in a groove or have a chamfer.
-- Works with a V bit of the thread's angle, a narrower one, or a small flat end mill for Acme and trapezoidal. It shows the bit in the groove, how it will be cut and what size to make the nut.
+- Works with a V bit of the thread's angle (a small one steps its way down a deep groove), a narrower one, or a small flat end mill for Acme and trapezoidal. It shows the bit in the groove, how it will be cut and what size to make the nut.
 - The thread shows on the part in 3D, and Simulate checks it like everything else.
 - **Before the first one:** check which way A turns (Settings › Machine), since a wrong setting makes a left-hand screw. Air-cut it, then try a short piece on scrap in its nut.
 - Toolpaths without Threads are the same as before.

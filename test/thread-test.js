@@ -1,4 +1,5 @@
-// node test/thread-test.js: Threads (0.20.0). Every size on the list makes sense; the program,
+// node test/thread-test.js [main | layers]: one half, to run both at once; all of it without.
+// Threads (0.20.0). Every size on the list makes sense; the program,
 // played by the simulator, cuts the thread that was asked for: the right shape and depth, the
 // right way round, every start, each kind of end, whichever way A turns.
 const core = require('../lib/cam-core.js'), Sm = require('../lib/cam-sim.js');
@@ -40,7 +41,26 @@ function handOf(r) {
   return b > a ? 'R' : 'L';
 }
 
+const half = process.argv[2] || '';
+const done = () => { console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0); };
+async function layers() {
+  let r, f;
+  // ---- a V bit whose sloped sides are shorter than the groove is deep: down in layers
+  for (const [dia, a, pre] of [[9.525, 90, 'vise-2.5x2'], [6.35, 90, 'vise-2.5x2'], [3.175, 90, 'vise-2.5x2'], [6.35, 60, 'vise-2x3'], [3.175, 60, 'vise-2x3'], [6.35, 60, 'vise-2.5x2']]) {
+    const t = Object.assign(core.newStrategy('thread'), core.threadApply({}, core.threadPreset(pre)), { tip_angle: a, tip_dia: 0, tool_dia: dia });
+    const whole = fit(await run(Object.assign({}, t, { tool_dia: 25.4 }))).left;      // what a bit as deep as the groove leaves
+    r = await run(t); f = fit(r);
+    ok(!r.problems.length && f.deep < 0.06 && f.left < whole + 0.03 && !r.sim.gouges(0.1).count && !r.rapids.length, `${pre} with a ${dia} mm ${a}° bit: cut right (${f.deep.toFixed(3)}, ${f.left.toFixed(3)}; a big bit ${whole.toFixed(3)}), ${core.threadTrips(t).list.length} trips`);
+    // across the groove: only the sloped part of the bit may meet wood, never the straight part above it
+    const G = core.threadGeo(t), B = core.threadBit(t), step = 0.02, N = Math.ceil(2 * G.w / step), low = new Float64Array(N + 1); let rub = 0;
+    core.threadTrips(t).list.forEach((q) => { for (let i = 0; i <= N; i++) { const u = Math.abs(-G.w + i * step - q.x); if (u > B.dia / 2) continue; const h = Math.max(0, (u - B.tip / 2) / B.th), at = q.d - h; if (u > B.dia / 2 - 2 * step) rub = Math.max(rub, q.d - B.reach - low[i]); low[i] = Math.max(low[i], at); } });
+    ok(rub < 0.05, '  and its straight part never meets wood (' + rub.toFixed(3) + ')');
+  }
+}
+
 (async () => {
+  if (half !== 'main') await layers();
+  if (half === 'layers') return done();
   // ---- the list
   const all = [].concat(...core.THREAD_KINDS.map((k) => k.list)), ids = new Set(all.map((q) => q.id));
   ok(all.length === 65 && ids.size === 65, 'the list has ' + all.length + ' sizes, each with its own name');
@@ -112,7 +132,8 @@ function handOf(r) {
   const said = async (over, re, rodR) => { const t = Object.assign(core.newStrategy('thread'), { x0: 5, x1: 75, tail: 'fade' }, over); const saved = { stock: { shape: 'round', dia: 80 }, tailstock_x: 140, setups: [{ id: 'u', name: 'S', list: [t] }] }; const job = core.prepareJob(core.deepMerge(core.DEFAULTS, saved)); core.migrateSetups(job, saved); const mb = core.placeMesh(core.cylinderTris(0, len, rodR || 31.5, 96), job.model, 0), p = core.checkSetup(job, mb); return p.some((m) => re.test(m)); };
   ok(await said({ tip_angle: 90, angle: 60, depth: 4 }, /^Threads bit is too wide/), 'a bit wider than the groove is stopped');
   ok(await said({ tip_dia: 2 }, /^Threads bit tip is too wide/), 'so is a tip wider than the bottom');
-  ok(await said({ tool_dia: 6 }, /^Threads bit isn’t tall enough/), 'and a bit that isn’t tall enough');
+  ok(await said({ tip_angle: 0, tip_dia: 0, tool_dia: 0.0001, tool_length: 3 }, /^Threads bit isn’t long enough/), 'and a flat end mill with flutes shorter than the groove');
+  ok(!(await said({ tool_dia: 6 }, /./)), 'but not a V bit shorter than the groove');
   ok(await said({ depth: 9 }, /^Threads sizes don’t fit together/), 'sizes that don’t fit together');
   ok(await said({ x1: 10 }, /^Threads are too short/), 'less than one turn');
   ok(await said({ x1: 95 }, /^Threads run past the part/), 'past the end of the part');
@@ -143,6 +164,5 @@ function handOf(r) {
   ok(!core.curSetup(j2).list.some((s) => s.type === 'thread'), 'older jobs don’t get a thread they never had');
   core.curSetup(j2).list.unshift(core.newStrategy('thread'));
   ok(core.orderNotes(j2).some((n) => /^Threads comes before/.test(n)), 'Threads above Finishing gets a word about the order');
-  console.log(fails ? fails + ' FAILED' : 'all passed');
-  process.exit(fails ? 1 : 0);
+  done();
 })().catch((e) => { console.error(e); process.exit(1); });

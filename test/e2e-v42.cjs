@@ -68,6 +68,12 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     ok(s.mine.length === 1 && s.t.preset === s.mine[0].id && /4 TPI/.test(s.mine[0].name), 'Save to My threads: ' + s.mine[0].name);
     await pick('#rc-th-kind', 'unc'); await pick('#rc-th-kind', 'mine'); s = await st();
     ok(Math.abs(s.t.p - 6.35) < 1e-9 && Math.abs(s.t.depth - s.mine[0].depth) < 1e-9, 'and it comes back as it was');
+    // a V bit shorter than the groove is deep steps its way down
+    await pick('#rc-th-kind', 'vise'); await pick('#rc-th-size', 'vise-2.5x2'); await type('tip_angle', '90'); await type('tool_dia', '0.375'); s = await st();
+    ok(s.t.tool_dia === 9.525 && !s.problems.length && /goes down in 2 layers/.test(await page.$eval(sel('.rc-thinfo'), (e) => e.textContent)), '2-1/2″ × 2 TPI with a 3/8″ 90° bit: allowed, in 2 layers' + (s.problems[0] ? ': ' + s.problems[0] : ''));
+    await (await page.$(sel('.rc-thpic'))).scrollIntoViewIfNeeded(); await shot('2b-layers' + (dark ? '-dark' : ''));
+    await pick('#rc-th-kind', 'mine'); s = await st();
+    ok(!s.problems.length && s.t.tip_angle === 60, 'back to My threads: the 60° bit again');
     // the ends, and where
     await pick('[data-k="thread.chuck"]', 'groove'); await type('x0', '1'); await type('x1', '5');
     s = await st(); ok(s.t.x0 === 25.4 && s.msgs.some((m) => /isn’t at the end of the part, so it can’t be chamfered/.test(m)), 'a chamfer away from the end of the part: a note');

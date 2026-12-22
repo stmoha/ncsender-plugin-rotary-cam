@@ -371,7 +371,9 @@ wrong mirrors anything asymmetric.
      - **From** and **To** are measured from the part's chuck end; empty is the end of the part.
        Each end can **fade out**, **stop in a groove**, or have a **chamfer** (only at the very
        end of the part).
-     - **Tool:** a V bit with the thread's angle is quickest and smoothest. A narrower one, or a
+     - **Tool:** a V bit with the thread's angle is quickest and smoothest (45° a side is a 90°
+       bit). It can be shorter than the groove is deep: it goes down in layers, out to both
+       sides at each, so its straight part only runs where the wood is gone. A narrower one, or a
        small flat end mill for Acme and trapezoidal, works from side to side. The Tool Library
        has no angle for a V bit, so it's read from the tool's name (*60° V-bit*) or typed.
      - The picture shows one groove with the bit in it and a dot for each trip. Under the
