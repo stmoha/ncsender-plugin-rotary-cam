@@ -76,7 +76,7 @@ fs.mkdirSync(outDir, { recursive: true });
     ok(eo.tail > 0.99 && eo.head > 0.99, 'and solid again when it isn\u2019t in the way ' + JSON.stringify(eo));
 
     // ---- the live centre: a cone, then its round body back to the tailstock
-    await openSec('rig');
+    await openSec('tail');
     let fx = await page.evaluate(() => window.RotaryCam.viewer.fixtures());
     const cone = fx.find((f) => f.name === 'live centre' && f.kind === 'cone');
     ok(!fx.some((f) => f.part === 'body') && near(fx.find((f) => f.name === 'tailstock').x0, cone.x1), 'Total length empty: the cone goes straight into the tailstock, as before');

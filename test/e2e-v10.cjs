@@ -4,6 +4,7 @@
 // node test/e2e-v10.cjs <part> <outdir> [--dark] [--viewport WxH] [--metric] [--port N]
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
+const UH = require('./ui-helpers.cjs');
 const fs = require('fs'), path = require('path');
 const core = require('../lib/cam-core.js');
 const [part, outDir] = process.argv.slice(2);
@@ -38,6 +39,7 @@ fs.mkdirSync(outDir, { recursive: true });
     await page.goto(`http://localhost:${PORT}/${process.argv.includes('--dark') ? '#dark' : ''}`);
     await page.click('#open');
     await page.waitForFunction(() => window.RotaryCam && window.RotaryCam.__state && window.RotaryCam.__state.tools.length > 0, null, { timeout: 30000 });
+    await UH.openGroups(page);
     await page.setInputFiles('#rcam-root input[type=file]', part);
     await page.waitForFunction(() => window.RotaryCam.__state.mesh, null, { timeout: 120000 });
     await page.selectOption('#rcam-root .rc-centre', 'origin');
@@ -47,9 +49,9 @@ fs.mkdirSync(outDir, { recursive: true });
     // ---- 0.7.0's single widths become front and back
     let j = await page.evaluate(() => window.RotaryCam.__state.job.rig);
     ok(j.head.front === 65 && j.head.back === 65 && j.tail.front === 32 && j.tail.back === 32 && j.head.width === undefined, `0.7.0 widths carry over: headstock 130 -> ${j.head.front} front / ${j.head.back} back, tailstock 64 -> ${j.tail.front} / ${j.tail.back}`);
-    await openSec('rig');
-    const subs = await page.$$eval('#rcam-root details[data-sec=rig] .rc-sub', (els) => els.map((e) => e.textContent));
-    ok(subs.length === 5 && /Headstock/.test(subs[1]) && /Tailstock/.test(subs[3]), 'Rotary & spindle is grouped: ' + subs.map((x) => x.split(':')[0]).join(', '));
+    for (const s of ['rig', 'tail', 'spindle']) await openSec(s);
+    const subs = await page.$$eval('#rcam-root details[data-sec=rig] .rc-sub, #rcam-root details[data-sec=tail] .rc-sub, #rcam-root details[data-sec=spindle] .rc-sub', (els) => els.map((e) => e.textContent));
+    ok(subs.length === 5 && /Headstock/.test(subs[1]) && /Tailstock/.test(subs[3]), 'the rotary and spindle are grouped: ' + subs.map((x) => x.split(':')[0]).join(', '));
 
     // ---- every setting there lights up its part, with a dimension
     const keys = ['rig.chuck.dia', 'rig.chuck.len', 'rig.head.len', 'rig.head.front', 'rig.head.back', 'rig.head.top', 'rig.centre.dia', 'rig.centre.len', 'rig.tail.len', 'rig.tail.front', 'rig.tail.back', 'rig.tail.top', 'rig.nut.dia', 'rig.nut.len', 'rig.spindle.dia', 'rig.clear'];
@@ -61,7 +63,7 @@ fs.mkdirSync(outDir, { recursive: true });
       if (!h || h.key !== k || !(h.parts > 0) || !(h.dims > 0) || !(await rowLit(id))) bad.push(k + ' ' + JSON.stringify(h));
       if (['rig.chuck.dia', 'rig.head.back', 'rig.tail.top', 'rig.nut.len'].includes(k)) await shot('hl-' + k.replace(/^rig\./, '').replace('.', '-'));
     }
-    ok(!bad.length, `focusing each of the ${keys.length} Rotary & spindle settings lights its part with a dimension, and its row` + (bad.length ? ': ' + bad.join('; ') : ''));
+    ok(!bad.length, `focusing each of the ${keys.length} rotary and spindle settings lights its part with a dimension, and its row` + (bad.length ? ': ' + bad.join('; ') : ''));
     // the value on the dimension follows the field
     await page.focus('#rc-rig-head-back');
     await typeIn('#rc-rig-head-back', D(110));

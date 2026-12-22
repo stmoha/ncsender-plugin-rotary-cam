@@ -1,5 +1,5 @@
 // 0.15.1: closer to the ends. Roughing › Make room for the collet nut at the ends (on by
-// default) turns the switch on and off; Rotary & spindle › Jaws stick out past X's face keeps
+// default) turns the switch on and off; Chuck & headstock › Jaws stick out past X's face keeps
 // the cuts off jaws that stand proud; a Check says to look at the jaws when a cut comes within
 // 1/4" of the jaw face. node test/e2e-v32.cjs <outdir> [--port N]
 const { chromium } = require('playwright');
@@ -54,9 +54,9 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     await (await page.$(F('rough.relief'))).click(); await page.waitForTimeout(300);
     ok(await job('rough.relief') === true, 'and ticking it turns it back on');
 
-    // the jaws, in Rotary & spindle
+    // the jaws, in Chuck & headstock
     await openAll();
-    ok(!!(await page.$(F('rig.chuck.jaws_out'))), 'Rotary & spindle has Jaws stick out past X’s face');
+    ok(!!(await page.$(F('rig.chuck.jaws_out'))), 'Chuck & headstock has Jaws stick out past X’s face');
     const tip = await page.$eval(F('chuck_clearance'), (e) => (e.closest('.rc-row') || e.parentElement).getAttribute('title') || e.title || '');
     ok(/1\/8/.test(tip),'Keep away from the jaws says what it keeps (' + tip.slice(0, 60) + ')');
 

@@ -99,10 +99,10 @@ fs.mkdirSync(outDir, { recursive: true });
     await page.click('#rcam-root [data-show=zones]'); await page.waitForTimeout(200);
     ok(await page.evaluate(() => JSON.parse(localStorage.getItem('rcam.show')).zones === false), 'remembered in this browser (Zones left off)');
 
-    // the choice under Rotary & spindle
+    // the choice under Chuck & headstock
     await UH.openGroups(page); await openSec('rig');
     const field = await page.$('#rc-rig-look');
-    ok(!!field && await field.isVisible(), 'Rotary & spindle › 3D view of the rotary shows, with ncSender set to a rotary');
+    ok(!!field && await field.isVisible(), 'Chuck & headstock › 3D view of the rotary shows, with ncSender set to a rotary');
     await page.selectOption('#rc-rig-look', 'simple'); await page.waitForTimeout(500);
     m = await info();
     const keyBefore = await page.evaluate(() => window.RotaryCam.__state.resultKey);

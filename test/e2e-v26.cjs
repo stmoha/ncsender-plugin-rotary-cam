@@ -143,7 +143,7 @@ fs.mkdirSync(outDir, { recursive: true });
     await page.hover(D + ' .rc-phead'); await page.waitForTimeout(150);
     const xm = await page.$eval(D + ' .rc-pxmove', (e) => e.textContent);
     ok(/moves X\+ 43\.2 mm from where you start/.test(xm) && /lifts to 5 mm above the jaws/.test(xm) && /10 mm gap/.test(xm), 'says how far it moves in X before coming down: ' + xm);
-    ok(/collet nut \(Ø35 mm × 20 mm\)/i.test(await page.$eval(D + ' .rc-pnut', (e) => e.textContent)), 'the collet nut from Rotary & spindle');
+    ok(/collet nut \(Ø35 mm × 20 mm\)/i.test(await page.$eval(D + ' .rc-pnut', (e) => e.textContent)), 'the collet nut from Settings › Spindle');
     // where you start is drawn in the end view too, over the middle of the chuck
     g = await geo();
     const more = await page.$eval(D + ' .rc-ppic', (svg) => {

@@ -354,9 +354,10 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     await newShape('pawn');
     s = await st();
     ok(/^Pawn \| Drawn here · 2″ long · Ø0\.94″ max/.test(s.head) && !s.msgs.some((m) => /The shape is only Ø/.test(m)), 'a Pawn: ' + s.head + ', with no thin place to warn of');
-    const grp = () => page.$eval(sel('.rc-grp[data-grp=part] .rc-grps'), (e) => e.textContent), grp0 = await grp();
+    const grp = () => page.$eval(sel('.rc-sidesum'), (e) => e.textContent), grp0 = await grp();
+    await UH.openGroups(page);
     await type('[data-k="stock.dia"]', '1.5');
-    ok(/1\.5″ round$/.test(await grp()) && grp0 !== (await grp()), 'a stock size typed: the line under Part follows (' + grp0 + ' → ' + (await grp()) + ')');
+    ok(/Ø1\.5″ round/.test(await grp()) && grp0 !== (await grp()), 'a stock size typed: the line under the tabs follows (' + grp0 + ' → ' + (await grp()) + ')');
     await page.screenshot({ path: path.join(outDir || 'out', 'v38.png') });
   } catch (e) {
     fails++; console.log('ERROR', e.message.split('\n')[0]);

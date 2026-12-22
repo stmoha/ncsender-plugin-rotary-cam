@@ -47,6 +47,7 @@ fs.mkdirSync(outDir, { recursive: true });
     await page.goto(`http://localhost:${PORT}/${process.argv.includes('--dark') ? '#dark' : ''}`);
     await page.click('#open');
     await page.waitForFunction(() => window.RotaryCam && window.RotaryCam.__state && window.RotaryCam.__state.tools.length > 0, null, { timeout: 30000 });
+    await UH.openGroups(page);
     await page.waitForFunction(() => window.RotaryCam.__state.job.rig.tc.zero, null, { timeout: 10000 });
     // X0 on the jaw face here: this puts the part close to the chuck on purpose (since 0.14.0
     // X0 defaults to 5/16" in front of the jaws, and no cut comes closer than that)
@@ -70,7 +71,7 @@ fs.mkdirSync(outDir, { recursive: true });
     await shot('1-setup-and-toolchange');
 
     // ---- the rotary's sizes drive the 3D view
-    await openSec('rig');
+    await openSec('rig'); await openSec('tail');
     await typeIn('#rc-rig-chuck-dia', D(80));
     let fx = await page.evaluate(() => window.RotaryCam.viewer.fixtures());
     ok(Math.abs(fx.find((f) => f.name === 'chuck').r - 40) < 0.01, 'Chuck diameter 80 mm: the 3D chuck is 80 mm');

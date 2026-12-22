@@ -33,7 +33,7 @@ By installing or using Rotary CAM, you accept all of the above. Now go make chip
   stops a jog at a keep-out zone by the centre of the bit, not its edge. With X0 out in
   front, Rotary CAM's headstock zone (ncSender Pro) reaches to just short of X0, and a jog
   toward the chuck stops a bit up to 5/8″ across before it touches the jaws. No cut comes
-  closer to the jaws than X0. Change the distance under Rotary & spindle › **Work zero (X0)
+  closer to the jaws than X0. Change the distance under Settings › Chuck & headstock › **Work zero (X0)
   in front of the jaws** (0 puts X0 on the jaw face); then zero X again. If you zero by
   hand: touch the jaw face, set X0 there, then move X0 5/16″ toward the part.
 - **A:** degrees, turning continuously. A roughing or finishing pass turns A many times
@@ -133,7 +133,9 @@ setter). *M0 pause* just stops so you can swap the tool and touch Z off again yo
 
 ---
 
-## 4. The rotary and spindle: Rotary & spindle — collisions (once)
+## 4. The rotary and spindle (once)
+
+These are on the **Settings** tab, under **Chuck & headstock**, **Tailstock** and **Spindle**.
 
 Every operation keeps the tool, the collet nut and the spindle off these, so measure them.
 The 3D view draws them at size, and clicking into or hovering over a setting lights its
@@ -390,13 +392,13 @@ Then zero (or measure) Z with the first tool, as above.
 - [ ] Soft limits off for A, or `$133` bigger than the program's A.
 - [ ] **Which way A turns** checked with **Turn A +90°**; the A+ arrow in 3D points the
       same way the chuck turned.
-- [ ] Rotary & spindle sizes measured; the 3D view looks like the machine.
+- [ ] Chuck, tailstock and spindle sizes measured (Settings); the 3D view looks like the machine.
 - [ ] Zero: X0 5/16″ in front of the jaw face (or what Work zero in front of the jaws
       says), Y0 Z0 on the axis. Jog to X0 Y0 and lower Z near the stock's top to check by
       eye: the tip should be 5/16″ in front of the jaws.
 - [ ] The jaws don't stick out past the face X was measured from. Roughing and Corners can
       come within 1/8″ of it (Keep away from the jaws). If they stand proud of the chuck
-      body and you zeroed on the body, put how far in Rotary & spindle › Jaws stick out past
+      body and you zeroed on the body, put how far in Settings › Chuck & headstock › Jaws stick out past
       X's face.
 - [ ] If you probed the chuck: its body diameter measured with calipers (not the jaws), A
       zeroed with a jaw straight up, a pin (or a bit turned when it asked), and the first run

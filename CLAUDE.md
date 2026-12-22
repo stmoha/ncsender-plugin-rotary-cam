@@ -128,6 +128,11 @@ A turns is the job's `a_sign`, set under Machine › Which way A turns.
   Never copy ncSender's `.ncfx` files into this repo. The harness serves a box stand-in
   (`test/harness/fixture-model.mjs`, `POST /__test/fixture { id }`); `RC_FIXTURE_FILE=<.ncfx>`
   serves a real one to look at by hand. `test/e2e-v36.cjs`.
+- Side panel tabs (`S.ui.side`: part, setups, settings; `tabsHtml`, `showSide`): the other tabs' `.rc-grp` are
+  `hidden`, still in the DOM. To bring a field on show use `reveal(el)`; a click opens one section at a time
+  (`openOnly`). A new check that's about one setting gets a line in `goOf` (dots and the Show… link);
+  a new section needs a line in `secSum`. `openGroups` in `test/ui-helpers.cjs` shows every tab at once for
+  tests about other things; the tabs themselves are `test/e2e-v41.cjs`.
 - New shape (a turned shape drawn here instead of a file): its points are `job.shape.pts` (mm:
   x from the part's chuck end, r from the axis, s smooth) and it's the part while `job.shape.on`.
   A point with handles has `h: { in, out, split }`: where its two control points are from the

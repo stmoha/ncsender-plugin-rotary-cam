@@ -24,7 +24,7 @@ fs.mkdirSync(outDir, { recursive: true });
   const ok = (cond, what) => { if (!cond) fails++; console.log(ms(), (cond ? 'PASS ' : 'FAIL ') + what); };
   const dark = process.argv.includes('--dark') ? '#dark' : '';
   const fixes = () => page.$$eval('#rcam-root .rc-msgs .rc-msg.rc-err', (els) => els.filter((m) => /^Fix/.test(m.textContent)).map((m) => ({
-    text: m.querySelector('span').textContent, buttons: Array.from(m.querySelectorAll('button')).map((b) => b.textContent)
+    text: m.querySelector('span').textContent, buttons: Array.from(m.querySelectorAll('.rc-btn')).map((b) => b.textContent)
   })));
   const setField = async (sel, v) => {
     await page.fill(sel, String(v)); await page.dispatchEvent(sel, 'change');

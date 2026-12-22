@@ -23,7 +23,7 @@ fs.mkdirSync(outDir, { recursive: true });
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   const S = () => page.evaluate(() => { const s = window.RotaryCam.__state; return { units: s.units, model: s.job.model, stock: s.job.stock, problems: s.problems, file: s.fileName, mesh: !!s.mesh, min: s.mesh && s.mesh.min, program: !!s.program, op: s.ui.op, busy: s.busy }; });
   const shot = (n) => page.screenshot({ path: path.join(outDir, n + '.png') });
-  const open = async () => { await page.click('#open'); await page.waitForFunction(() => window.RotaryCam && window.RotaryCam.__state && window.RotaryCam.__state.tools.length > 0 && document.querySelector('#rcam-root .rc-side .rc-grp'), null, { timeout: 30000 }); await page.waitForTimeout(700); };
+  const open = async () => { await page.click('#open'); await page.waitForFunction(() => window.RotaryCam && window.RotaryCam.__state && window.RotaryCam.__state.tools.length > 0 && document.querySelector('#rcam-root .rc-side .rc-grp'), null, { timeout: 30000 }); await page.waitForTimeout(700); await H.openGroups(page); };
   const t = Date.now(), ms = () => ((Date.now() - t) / 1000).toFixed(1) + 's';
   const ok = (cond, what) => console.log(ms(), (cond ? 'PASS ' : 'FAIL ') + what);
   try {

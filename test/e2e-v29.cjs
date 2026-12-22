@@ -41,14 +41,14 @@ fs.mkdirSync(outDir, { recursive: true });
     await page.waitForTimeout(400);
 
     // ---- the side panel: three groups; a setup of roughing and finishing to start
-    const grps = await page.$$eval('#rcam-root .rc-grp', (gs) => gs.map((g) => g.getAttribute('data-grp') + (g.classList.contains('open') ? '' : ' (shut)')));
-    ok(grps.join() === 'part,setups,settings (shut)', 'groups: ' + grps.join(', '));
+    const grps = await page.$$eval('#rcam-root .rc-grp', (gs) => gs.map((g) => g.getAttribute('data-grp') + (g.hidden ? ' (hidden)' : '')));
+    ok(grps.join() === 'part,setups (hidden),settings (hidden)', 'tabs: ' + grps.join(', '));
     ok(await order() === 'rough,finish', 'a new part starts with roughing and finishing: ' + await order());
     ok(!(await page.$('#rcam-root details[data-sec=zero]')), 'no Work zero section: Probe the chuck is beside Generate');
     ok(await page.$eval('#rcam-root .rc-probechuck', (b) => /Probe the chuck/.test(b.textContent)), 'the Probe the chuck button is at the bottom');
     await H.openGroups(page);
     const secs = await page.$$eval('#rcam-root details[data-sec]', (ds) => ds.map((d) => d.getAttribute('data-sec')));
-    ok(secs.join() === 'part,stock,tenons,rig,toolchange,machine', 'Part and Settings hold their sections: ' + secs.join(', '));
+    ok(secs.join() === 'part,stock,tenons,rig,tail,spindle,toolchange,machine', 'Part and Settings hold their sections: ' + secs.join(', '));
 
     // ---- the part: through the form (Generate reads the saved settings back first)
     const U = await page.evaluate(() => window.RotaryCam.__state.units === 'in' ? 25.4 : 1);

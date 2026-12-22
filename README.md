@@ -64,7 +64,7 @@ Needs ncSender 2.0.88 or later (Pro 2.0.149), grblHAL, and a rotary A axis paral
   cutter's centre goes past X0 toward the jaws, and no cutter's edge comes closer to them
   than **Keep away from the jaws** (Stock & rotary, 1/8″ by default): with X0 5/16″ out, a
   1/4″ bit's edge stops 3/16″ from the jaws. **Work zero (X0) in front of the jaws**
-  (Rotary & spindle, Chuck) sets the distance: more for bigger bits, 0 for X0 on the jaw
+  (Settings › Chuck & headstock) sets the distance: more for bigger bits, 0 for X0 on the jaw
   face. Every setting still measures from the jaw face; only the program's X numbers move.
   Change it and Rotary CAM asks you to zero X again (Probe the chuck, or **X0 is already
   there**). The program header says where X0 is (*X0 = 7.938 mm in front of the chuck jaw
@@ -234,9 +234,12 @@ wrong mirrors anything asymmetric.
    - Reach the tenon past any thin or off-centre spot near the end (a chess knight's nose);
      otherwise only that spot holds the part. The tenons show green in the 3D view, the
      side profile and the simulation.
-5. **Setups and strategies.** The side panel has three groups that open and close as a
-   whole: **Part** (Part placement, Stock & rotary, Tenons), **CAM setups** (how the part
-   is cut) and **Settings** (Rotary & spindle, Tool changes, Machine).
+5. **Setups and strategies.** The side panel has three tabs: **Part** (Part
+   placement, Stock & rotary, Tenons), **CAM setups** (how the part is cut) and **Settings**
+   (Chuck & headstock, Tailstock, Spindle, Tool changes, Machine). In Part and Settings one
+   section is open at a time, and each says under its name what it's set to. The line under
+   the tabs has the stock and the setup. A red or yellow dot marks a tab, a section or a
+   strategy that a check is about; the check's **Show…** link goes to the setting.
    - A **setup** is one way of cutting the part: a list of **strategies** that run top to
      bottom. A part can have several (a quick one, a detailed one) and they share
      everything under Part and Settings. **New**, **Copy** (to try a variation) and
@@ -427,7 +430,7 @@ wrong mirrors anything asymmetric.
    the chuck measured across (and warns if that's well off what you typed), and updates
    the rotary zero for tool changes. Details in the [manual](MANUAL.md).
 
-10. **Rotary & spindle — collisions:** the chuck (diameter with the jaws, length), the
+10. **Chuck & headstock, Tailstock and Spindle** (under Settings), for the collision checks: the chuck (diameter with the jaws, length), the
    headstock behind it (housing, motor and drive), the live centre (its diameter, the
    length of its cone, and its **Total length** back to the tailstock body: the cone, then
    a round body at its diameter; empty, the cone goes straight into the body), the
@@ -537,7 +540,7 @@ wrong mirrors anything asymmetric.
    Roughing › **Make room for the collet nut at the ends** turns it all off.
    When a cut comes within 1/4″ of the jaw face, a check says to make sure the jaws don't
    stick out past the face X was set from (on many chucks they stand proud of the body). If
-   they do, put how far in **Jaws stick out past X's face** (Rotary & spindle, Chuck): the
+   they do, put how far in **Jaws stick out past X's face** (Settings › Chuck & headstock): the
    keep-away and the collision checks then count from the jaws themselves. Rapids
    travel high enough for the holder too. Indexed checks every pass against what's
    actually left (and the uncut stock past it), picks its angles where the nut and spindle
@@ -736,7 +739,7 @@ first time Rotary CAM opens), so every computer and plugin sees the same.
   flagged when it crosses the rotary). The program's first move, from wherever the spindle
   is to over the part, is a straight line at Safe Z.
 - ncSender Pro's keep-out zones are rectangles in X and Y, and nothing may pass over them
-  at any height. Rotary CAM's own two (see Rotary & spindle) are updated while it's open:
+  at any height. Rotary CAM's own two (see Settings › Spindle & keep-out zones) are updated while it's open:
   change the setup with Rotary CAM closed and they catch up when you next open it. The
   collision checks don't rely on them. ncSender's own move between the tool change
   position and the tool setter isn't checked against zones.

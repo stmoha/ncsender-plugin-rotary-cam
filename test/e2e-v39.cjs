@@ -114,7 +114,7 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     // ---- toolpaths from it, and still there after a reload
     await page.click(sel('[data-pf=snap]')); await page.click(sel('[data-pf=snap]')); await page.waitForTimeout(300);
     await page.evaluate(() => document.activeElement && document.activeElement.blur());
-    if (await page.$eval(sel('.rc-gen'), (b) => b.disabled)) { await type('[data-k="stock.dia"]', '50'); }
+    if (await page.$eval(sel('.rc-gen'), (b) => b.disabled)) { await UH.openGroups(page); await type('[data-k="stock.dia"]', '50'); }
     await page.click(sel('.rc-gen'));
     await page.waitForFunction(() => window.RotaryCam.__state.program && !window.RotaryCam.__state.busy, null, { timeout: 180000 });
     ok(true, 'Generate makes toolpaths from it');

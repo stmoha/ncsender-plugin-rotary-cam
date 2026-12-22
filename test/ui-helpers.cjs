@@ -1,13 +1,16 @@
-// Helpers for the browser tests since 0.13.0: the side panel's groups (Setups, Part,
-// Settings) and the setup's strategies, driven through the page as a person would.
+// Helpers for the browser tests since 0.13.0: the side panel's tabs (Part, CAM setups,
+// Settings) and the setup's strategies.
 const sel = (s) => '#rcam-root ' + s;
 
-// open every group, so any section or field can be reached
+// show every tab's settings at once, with Part's sections open, so a test about something else can reach any field (a person
+// sees one tab at a time: test/e2e-v41.cjs tests the tabs themselves)
 async function openGroups(page) {
-  for (const g of ['setups', 'part', 'settings']) {
-    const shut = await page.$eval(sel(`.rc-grp[data-grp=${g}]`), (el) => !el.classList.contains('open')).catch(() => false);
-    if (shut) { await page.click(sel(`[data-grp-toggle=${g}]`)); await page.waitForTimeout(150); }
-  }
+  await page.evaluate(() => {
+    const st = document.getElementById('test-all-tabs') || document.createElement('style');
+    st.id = 'test-all-tabs'; st.textContent = '#rcam-root .rc-grp[hidden]{display:block!important}#rcam-root .rc-sidetop{position:static!important}';
+    document.head.appendChild(st);
+    document.querySelectorAll('#rcam-root details[data-sec=part],#rcam-root details[data-sec=stock],#rcam-root details[data-sec=tenons]').forEach((d) => { d.open = true; });
+  });
 }
 // the strategies of the setup on show: [{ id, type, mode, slot }]
 function strats(page) {
