@@ -104,7 +104,7 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     // the shape made the thread's size from the warning, the stock left alone
     await page.evaluate(() => { const s = window.RotaryCam.__state.job.stock; s.shape = 'square'; s.width = 73.66; });
     await page.evaluate(() => document.querySelector('#rcam-root [data-tab="3d"]').click());
-    await pick('#rc-th-kind', 'vise'); await pick('#rc-th-size', 'vise-2.5x2'); await type('x0', ''); await type('x1', '');
+    await pick('#rc-th-kind', 'vise'); await pick('#rc-th-size', 'vise-2.5x2'); await type('x0', ''); ok((await val('x0')) === '', 'From emptied stays empty'); await type('x1', '');
     const job = () => page.evaluate(() => { const S = window.RotaryCam.__state; return { stock: S.job.stock, rmax: S.mesh.rmax, types: S.job.setups[S.job.setup | 0].list.map((x) => x.type), lines: (window.RotaryCam.pathIds || []).length, top: document.querySelector('#rcam-root .rc-sb2').innerHTML }; });
     let j = await job();
     ok(j.lines === 0, 'the old toolpaths leave the 3D view when the thread changes');
