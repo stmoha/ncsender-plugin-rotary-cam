@@ -140,7 +140,23 @@ async function layers() {
   ok(await said({ d: 0 }, /^Threads diameter must be more than 0/), 'no diameter');
   ok(!(await said({}, /./)), 'and nothing about one that’s right');
   r = await run({}, null, 33);
-  ok(r.warns.some((w) => /^Threads: The part isn’t the thread’s diameter/.test(w)), 'a part that isn’t the thread’s size gets a word');
+  ok(r.warns.some((w) => /^Threads: No strategy turns the stock round before the thread, so it has to be a Ø63 mm dowel/.test(w)), 'nothing turns a bigger stock down first: it has to be a dowel');
+  // ---- what it's cut on: the stock itself, or what the strategies above turn it down to
+  const on = (types, stock, rodR, over) => {
+    const t = Object.assign(core.newStrategy('thread'), over), saved = { units: 'mm', stock, tailstock_x: 140, tenons: { enabled: false }, model: { part_start_x: 30, centre: 'origin' }, setups: [{ id: 'u', name: 'S', list: types.map((q) => q === 'thread' ? t : core.newStrategy(q)) }] };
+    const job = core.prepareJob(core.deepMerge(core.DEFAULTS, saved)); core.migrateSetups(job, saved);
+    const mb = core.placeMesh(core.cylinderTris(0, len, rodR, 256), job.model, 0), x = core.curSetup(job).list.find((s) => s.type === 'thread'), c = Object.assign({}, job, { thread: Object.assign({}, x, { enabled: true }) });
+    return { w: core.threadStock(job, x, mb), n: core.threadNotes(c, mb, (v) => v.toFixed(2)), p: core.check(Object.assign({}, c, { rough: { enabled: false }, finish: { enabled: false } }), mb), min: core.minStock(c, mb) };
+  };
+  const R0 = core.threadGeo(core.newStrategy('thread')).R, dowel = { shape: 'round', dia: 2 * R0 };
+  let q = on(['thread'], dowel, R0);
+  ok(q.w.stockOk && !q.n.length && !q.p.some((m) => /Stock diameter/.test(m)) && Math.abs(q.min.dia - 2 * R0) < 0.01, 'a dowel of exactly the thread’s size is enough stock: nothing to say ' + JSON.stringify([q.w.stockOk, q.n, q.p, q.min.dia]));
+  q = on(['corners', 'rough', 'thread'], { shape: 'square', width: 70 }, 31.75);
+  ok(q.n[0].k === 'size' && /start from a dowel that size, or turn the part down/.test(q.n[0].text) && q.w.dowel, 'a square blank and a part too thick: a dowel, or turn it down');
+  q = on(['corners', 'rough', 'thread'], { shape: 'square', width: 70 }, R0);
+  ok(!q.n.length, 'a square blank turned down to the right size: nothing to say');
+  q = on(['corners', 'rough', 'thread'], dowel, R0);
+  ok(q.n.length === 1 && q.n[0].k === 'extra' && q.w.extra.length === 2 && /Corners and Roughing aren’t needed/.test(q.n[0].text), 'Corners and Roughing have nothing to do on that dowel, and it says so');
 
   // ---- the part in the 3D view
   r = await run({ x0: null, x1: null, chuck: 'fade', tail: 'chamfer' });

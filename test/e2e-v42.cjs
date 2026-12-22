@@ -101,6 +101,25 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     await page.evaluate(() => { const r = document.querySelector('#rcam-root .rc-simpos'); r.value = '9990'; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); });
     await page.waitForTimeout(6000);
     await shot('5-sim' + (dark ? '-dark' : ''));
+    // a dowel for the stock, from the warning; Make the part fit's other half
+    await page.evaluate(() => document.querySelector('#rcam-root [data-tab="3d"]').click());
+    await pick('#rc-th-kind', 'vise'); await pick('#rc-th-size', 'vise-2.5x2'); await type('x0', ''); await type('x1', '');
+    const job = () => page.evaluate(() => { const S = window.RotaryCam.__state; return { stock: S.job.stock, rmax: S.mesh.rmax, types: S.job.setups[S.job.setup | 0].list.map((x) => x.type), lines: (window.RotaryCam.pathIds || []).length, top: document.querySelector('#rcam-root .rc-sb2').innerHTML }; });
+    let j = await job();
+    ok(j.lines === 0, 'the old toolpaths leave the 3D view when the thread changes');
+    const btns = await page.$$eval(sel('.rc-msgs [data-th-do]'), (b) => b.map((x) => x.textContent));
+    ok(btns.join() === 'Set the stock to a Ø2.48″ dowel,Turn the part to Ø2.48″', 'the warning offers the dowel first: ' + btns.join(' | ')); await shot('6-dowel' + (dark ? '-dark' : ''));
+    await page.click(sel('.rc-msgs [data-th-do=dowel]')); await page.waitForTimeout(700); j = await job(); s = await st();
+    ok(j.stock.shape === 'round' && Math.abs(j.stock.dia - 63) < 0.01 && Math.abs(j.rmax - 31.5) < 0.01 && !s.problems.length, 'the stock is that dowel, and so is the part: ' + JSON.stringify(j.stock) + (s.problems[0] || ''));
+    ok(!/rc-short[^>]*>[^<]*Ø/.test(j.top), 'and it counts as thick enough at the top');
+    ok(s.msgs.some((m) => /already a Ø2.48″ dowel, so Roughing and Finishing aren’t needed/.test(m)), 'Roughing and Finishing aren’t needed now: it says so'); await shot('7-dowel-set' + (dark ? '-dark' : ''));
+    await page.click(sel('.rc-msgs [data-th-do=only]')); await page.waitForTimeout(700); j = await job(); s = await st();
+    ok(j.types.join() === 'thread' && !s.msgs.some((m) => /^Threads/.test(m) && /dowel|diameter/.test(m)), 'removed: only Threads is left, and nothing more about its size (' + j.types.join() + ' ' + s.msgs.filter((m) => /^Threads/.test(m)).join(' | ') + ')');
+    await page.click(sel('.rc-gen'));
+    await page.waitForFunction(() => { const S = window.RotaryCam.__state; return !S.busy && S.program; }, null, { timeout: 300000 });
+    await page.evaluate(() => document.querySelector('#rcam-root [data-tab=sim]').click());
+    await page.waitForFunction(() => window.RotaryCam.__state.simReport, null, { timeout: 300000, polling: 300 });
+    s = await st(); ok(s.sim.gouges === 0 && !s.sim.rapids && !(s.sim.holder && s.sim.holder.count), 'threaded straight from the dowel, it simulates clean'); await shot('8-dowel-sim' + (dark ? '-dark' : ''));
     // kept: saved with the settings, and there after a reload
     const saved = await page.evaluate(() => window.RotaryCam.__state.job.my_threads.length);
     ok(saved === 1, 'My threads is still there after generating');

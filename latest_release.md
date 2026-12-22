@@ -7,8 +7,10 @@ Simultaneous 4th-axis CAM inside ncSender: open an STL or STEP part or draw a sh
 - **65 sizes to pick from**, inch and metric: wooden vise screws, the sizes metal vise screws are sold in, wood taps you can buy for the nut, Acme, trapezoidal, UNC and metric M. Or type your own and keep it under My threads.
 - Right- or left-hand, up to 4 starts, and ends that fade out, stop in a groove or have a chamfer.
 - Works with a V bit of the thread's angle (a small one steps its way down a deep groove), a narrower one, or a small flat end mill for Acme and trapezoidal. It shows the bit in the groove, how it will be cut and what size to make the nut.
+- Start straight from a dowel: one click sets the stock to the size the thread is cut on. Or turn a bigger blank down first.
 - The thread shows on the part in 3D, and Simulate checks it like everything else.
 - **Before the first one:** check which way A turns (Settings › Machine), since a wrong setting makes a left-hand screw. Air-cut it, then try a short piece on scrap in its nut.
+- Old toolpaths leave the 3D view as soon as a setting changes, so they can't be mistaken for the new ones.
 - Toolpaths without Threads are the same as before.
 
 **Since 0.2.0**
