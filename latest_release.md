@@ -11,7 +11,7 @@ Simultaneous 4th-axis CAM inside ncSender: open an STL or STEP part or draw a sh
 - Settings, toolpaths and saved projects are the same as before; only where things are has changed.
 
 **Since 0.2.0**
-- 0.18.0: cross-sections on a drawn shape (flat sides, ovals, flutes, reeds and waves, twisted or not); Table leg, Barley twist, Fluted column and Oval handle to start from
+- 0.18.0: cross-sections on a drawn shape (flat sides, ovals, flutes, reeds and waves, twisted or not); Table leg, Barley twist, Fluted column and Oval handle to start from (didn’t come out on its own, so it’s new here too)
 - 0.17.0: Model… starts a drawn shape from the outline of an STL or STEP file; Flip ends for a drawn shape
 - 0.16.0: draw a turned shape in the Profile view, no model needed (points, smooth curves, corners, handles), and see what the cutter can reach before generating; a new icon
 - 0.15.3: Corners can carry on until square stock is round; Corners goes as deep beside the ends of the part as over it
