@@ -77,7 +77,9 @@ The workflow can post every release to a Discord channel through a webhook.
 - **Post a release by hand** (a re-post, or one from before the webhook):
   Actions → **Announce on Discord** → Run workflow; leave the tag empty for
   the latest release.
-- The post carries the release's **New in** part, up to four `<img>`
+- For a short post, write it in `.github/discord-post.md`: the tag on the first line
+  (`v0.19.0`), the text under it. It's used only for that release.
+- Otherwise the post carries the release's **New in** part, up to four `<img>`
   screenshots from the notes, and how to update. The script is
   `.github/scripts/announce-discord.sh`; `DRY_RUN=1` prints the message
   instead of sending it.

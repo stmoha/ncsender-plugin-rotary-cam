@@ -7,7 +7,8 @@
 # the announcement is skipped, so forks and test runs never fail on it.
 # The embed carries the release's own changes (everything before the
 # "Since x.y.z" / "Also new since" roll-up), its screenshots as a gallery,
-# and how to update.
+# and how to update. A short post instead: .github/discord-post.md, its first
+# line the tag it's for (any other release ignores it), the rest the text.
 set -euo pipefail
 
 TAG="${1:?tag}"
@@ -52,6 +53,12 @@ if [ "${#DESC}" -gt "$MAX" ]; then
   DESC="${DESC%$'\n'*}"$'\n…'
 fi
 [ -n "$ROLLUP" ] && DESC="${DESC}"$'\n\n'"**${ROLLUP}:** see the [full release notes](${RELEASE_URL})."
+
+# a short text written for this release takes the place of all that
+SHORT=.github/discord-post.md
+if [ -f "$SHORT" ] && [ "$(head -1 "$SHORT" | tr -d '\r ')" = "$TAG" ]; then
+  DESC="$(tail -n +2 "$SHORT" | tr -d '\r')"$'\n\n'"[What’s new](${RELEASE_URL})"
+fi
 
 PAYLOAD=$(jq -n \
   --arg title "${NAME} ${TAG} released" \
