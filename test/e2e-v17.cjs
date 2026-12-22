@@ -39,8 +39,10 @@ fs.mkdirSync(outDir, { recursive: true });
     // ---- $376=0: A is a linear axis to the controller
     await H('/__test/firmware', { 376: { value: '0' } });
     await open();
+    await UH.openGroups(page);
     await page.setInputFiles('#rcam-root input[type=file]', part);
     await page.waitForFunction(() => window.RotaryCam.__state.mesh, null, { timeout: 120000 });
+    await UH.openGroups(page);
     await page.selectOption('#rcam-root .rc-centre', 'origin'); await page.waitForTimeout(300);
     await page.evaluate(() => { const d = document.querySelector('#rcam-root details[data-sec=stock]'); d.open = true; });
     await page.fill('#rc-stock-dia-round', (44 / 25.4).toFixed(4)); await page.dispatchEvent('#rc-stock-dia-round', 'change'); await page.waitForTimeout(400);
@@ -54,6 +56,7 @@ fs.mkdirSync(outDir, { recursive: true });
     // ---- $376=1: A is rotary, an inch program is fine
     await H('/__test/firmware', { 376: { value: '1' } });
     await open();
+    await UH.openGroups(page);
     r = await page.evaluate(() => !!window.RotaryCam.__state.mesh) ? await generate() : null;
     if (!r) { await page.setInputFiles('#rcam-root input[type=file]', part); await page.waitForFunction(() => window.RotaryCam.__state.mesh, null, { timeout: 120000 }); r = await generate(); }
     const a1 = (r.gcode || '').match(/\bA-?[\d.]+/g) || [];
