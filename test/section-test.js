@@ -107,6 +107,35 @@ core.SHAPE_PRESETS.filter((p) => p.secs).forEach((p) => {
   ok(w(4) > w(0) + 0.1, 'twisted tightly, the same hollows are narrower across: a 9 mm ball leaves ' + w(4).toFixed(2) + ' mm, untwisted ' + w(0).toFixed(2));
 }
 
+// ---- how flutes end
+{
+  // 8 flutes on Ø40, 60% wide: 9.42 mm across (round the surface), so the round ends are 4.71 long
+  const W = 20 * Math.PI / 8 * 0.6, F = (ends, more) => [Object.assign({ kind: 'flute', n: 8, depth: 1.5, width: 60, x0: 20, x1: 80, ends }, more)];
+  const dep = (secs, x, s) => 20 - radius(bar, secs, x, 90 + 22.5 + s / 20 * 180 / Math.PI);   // s mm round from the middle of a hollow
+  const R = F('round'), rho = (W * W + 2.25) / 3, cap = (d) => d >= W ? 0 : Math.sqrt(rho * rho - d * d) - (rho - 1.5);
+  let worst = 0;
+  for (let a = 0; a <= 180; a += 15) for (let q = 0; q <= 1.2; q += 0.1) for (const [xc, sg] of [[20 + W, -1], [80 - W, 1]]) {
+    const c = Math.cos(a * Math.PI / 180) * q * W, l = Math.sin(a * Math.PI / 180) * q * W;
+    worst = Math.max(worst, Math.abs(dep(R, xc + sg * l, c) - cap(q * W)));
+  }
+  ok(worst < 0.01, 'flutes with Rounded ends: each end is the same round hollow in every direction, out to a half-circle rim (within ' + worst.toFixed(4) + ' mm)');
+  ok(near(dep(R, 50, 0), 1.5, 1e-6) && near(dep(R, 20 + W, 0), 1.5, 1e-3) && near(dep(R, 20.0001, 0), 0, 1e-3), 'full depth all the way between them, and they start right at From');
+  // the mesh: a row of points on the rim all round the end, with the edge there as sharp as it should be
+  const S = core.shapeRings(bar, R), end = S.rings.filter((g) => g.sec && g.p && g.x > 20 + 1e-6 && g.x < 20 + W - 1e-6);
+  const off = Math.max(...end.map((g) => { const rim = Math.sqrt(Math.max(0, W * W - (20 + W - g.x) ** 2)), at = [...g.p].map((p) => Math.abs(p - Math.PI / 8) * 20); return Math.min(...at.map((v) => Math.abs(v - rim))); }));
+  ok(end.length >= 12 && off < 1e-6, 'the mesh has a point on the rim at every one of its ' + end.length + ' steps along the end');
+  ok(near(dep(F('square'), 20.001, 0), 1.5, 1e-6) && near(dep(F('square', { fade: 8 }), 20.001, 0), 1.5, 1e-6), 'Square: full depth right from the start');
+  ok(near(dep(F('ease', { fade: 10 }), 25, 0), 0.75, 1e-3), 'Eased in: half way there half way along');
+  const old = core.secFix([{ kind: 'flute', x0: 20, x1: 50, fade: 6 }, { kind: 'flute', x0: 50, x1: 80 }, { kind: 'reed', x0: 80, x1: 95, fade: 2 }], 100);
+  ok(old[0].ends === 'ease' && old[1].ends === 'square' && old[2].ends === undefined, 'a shape saved before there was a choice stays as it was');
+  const cases = [R, F('round', { x0: 0, x1: null }), F('round', { x1: 24 }), F('round', { turns: 0.4, at: 9 }), F('round', { n: 48, depth: 0.5 }), F('round', { n: 2, width: 100, depth: 6 }), F('round', { width: 10, depth: 3 }), F('square'), R.concat([{ kind: 'poly', n: 5, x0: 80, x1: null }])];
+  const cone = P([[0, 21], [15, 21], [15, 18], [60, 12, 1], [90, 16], [90, 21], [100, 21]]);
+  const bad = cases.map((c, i) => [i, solid(core.shapeTris(bar, 0, c)), solid(core.shapeTris(cone, 0, c))]).filter((r) => !r[1].closed || !r[2].closed || !(r[1].vol > 0));
+  ok(!bad.length, 'closed: to the ends of the part, very short, twisted, many, meeting, deep and narrow, next to another, on a tapered shape' + (bad.length ? ': not ' + bad.map((r) => r[0] + ' (' + r[1].open + ', ' + r[2].open + ')').join() : ''));
+  const fl = core.shapeRings(cone, core.secFlip(F('round', { x0: 25, turns: 0.2 }), 100)).secs[0];
+  ok(fl.ends === 'round', 'Flip ends keeps them');
+}
+
 // ---- the engine finishes the mesh where the maths says
 (async () => {
   const ocl = await OCL();

@@ -28,7 +28,7 @@
   };
   if (window.RotaryCam && window.RotaryCam.build === BUILD && window.RotaryCamCore && window.RotaryCamSim && window.RotaryCamViewer && window.RotaryCamProject && window.RotaryCamProbe && window.NcUnitInput) { try { start(); } catch (e) { fail(e); } return; }
   var text = function (n) { return fetch(file(n)).then(function (r) { if (!r.ok) throw new Error(n + ': ' + r.status); return r.text(); }); };
-  Promise.all([text('lib/cam-core.js'), text('lib/cam-sim.js'), text('lib/rcam-project.js'), text('lib/chuck-probe.js'), text('lib/rotary-viewer.js'), text('lib/unit-input.js'), text('lib/rotary-ui.js')]).then(function (code) {
+  Promise.all([text('lib/cam-core.js'), text('lib/cam-sim.js'), text('lib/rcam-project.js'), text('lib/step-out.js'), text('lib/chuck-probe.js'), text('lib/rotary-viewer.js'), text('lib/unit-input.js'), text('lib/rotary-ui.js')]).then(function (code) {
     if (window.RotaryCam && window.RotaryCam.cache) window.RotaryCam.cache = {};
     code.forEach(function (c) {
       var s = document.createElement('script');

@@ -88,6 +88,16 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     await page.selectOption(sel('[data-sec=kind][data-i="1"]'), 'flute'); await page.waitForTimeout(400);
     s = await st();
     ok(s.secs[1].kind === 'flute' && s.secs[1].turns === 0.5 && s.secs[1].x0 === 60 && s.cards[1].width === '70', 'changed to Flutes: where it is and its twist stay');
+    // how they end
+    const E = '[data-sec=ends][data-i="1"]', fd = '[data-sec=fade][data-i="1"]';
+    ok(s.secs[1].ends === 'round' && !(await page.$(sel(fd))), 'Ends: Rounded to start with, no Ease in over');
+    await page.selectOption(sel(E), 'ease'); await page.waitForTimeout(400); s = await st();
+    ok(s.secs[1].ends === 'ease' && s.secs[1].fade > 0 && !!(await page.$(sel(fd))), 'Eased in: over ' + s.secs[1].fade + ' mm, which can be set');
+    await page.selectOption(sel(E), 'square'); await page.waitForTimeout(400); s = await st();
+    ok(s.secs[1].ends === 'square' && !(await page.$(sel(fd))), 'Square');
+    await page.click(sel('[data-pf=undo]')); await page.waitForTimeout(400); s = await st();
+    ok(s.secs[1].ends === 'ease', 'Undo takes it back');
+    await page.selectOption(sel(E), 'round'); await page.waitForTimeout(400);
     await set(1, 'n', '24'); await set(1, 'depth', '2');
     s = await st();
     const fat = s.msgs.find((m) => /too fat to get to the bottom of the 24 flutes/.test(m));

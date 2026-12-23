@@ -10,6 +10,11 @@ Simultaneous 4th-axis CAM inside ncSender: open an STL or STEP part or draw a sh
 - Start from a square blank: rough and finish it to a dowel, then thread it. One click makes the dowel the size the thread needs.
 - The thread shows on the part in 3D, and Simulate checks it like everything else.
 - **Before the first one:** check which way A turns (Settings › Machine), since a wrong setting makes a left-hand screw. Air-cut it, then try a short piece on scrap in its nut.
+- **Split** shows the Profile and the 3D view together while you draw a shape, and the part in 3D follows the point you drag. Stacked or side by side, with a bar to give one more room.
+- **Flutes can have rounded ends**, a clean half circle with a sharp edge, or square ones, or be eased in as before (Part › Shape › Cross-sections › Ends). Shapes you already have stay as they were until you change it.
+- **Save the part as a STEP file** for a CAD program (the ▾ beside Save project). Shapes drawn here come out as solids with real curved surfaces, not little triangles.
+- **French rolling pin** to start from, and **Start again from** is one menu instead of a wall of buttons.
+- Edges on drawn shapes show crisply in 3D.
 - Old toolpaths leave the 3D view as soon as a setting changes, so they can't be mistaken for the new ones.
 - Toolpaths without Threads are the same as before.
 

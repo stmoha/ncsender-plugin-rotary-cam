@@ -100,12 +100,15 @@ wrong mirrors anything asymmetric.
    in the units shown. Up and Down step it by 1 (Shift 10, Alt 0.1, Ctrl 0.001). A field
    that can't be read turns red and says why when you point at it.
    **Draw a turned shape instead of opening a file.** **New shape ▾** starts one from a
-   Dowel, Taper, Spindle, Candle stick, Vase, Pawn, Table leg, Barley twist, Fluted column or
+   Dowel, Taper, French rolling pin, Spindle, Candle stick, Vase, Pawn, Table leg, Barley twist, Fluted column or
    Oval handle, or from the outline of a **Model…**
    (below). It becomes the part: stock, tenons,
    every strategy, the checks, Simulate and project files work as for a file. You set its
    outline in the **Profile** view (a tab beside 3D), which shows the shape from the side
-   with the stock dashed round it, the rotary axis down the middle and the tenons at the ends:
+   with the stock dashed round it, the rotary axis down the middle and the tenons at the ends.
+   **Split**, beside it, shows the Profile and the 3D view together: the part in 3D follows the
+   point you drag. Drag the bar between them to give one more room (double-click: half each); its
+   button puts them side by side or one above the other. It's remembered in this browser.
    - **Drag a point** to move it. The two ends stay where they are along the part and slide in
      and out. With **Snap** on, a dragged point lands on a round size (1 mm, or 1/16″ in
      inches).
@@ -127,8 +130,8 @@ wrong mirrors anything asymmetric.
      sharp points make a straight line; two at the same X make a square shoulder. **Remove**
      (or Delete) takes the chosen point out; the arrow keys nudge it; **Undo** (Ctrl+Z on the
      drawing) takes back the last change.
-   - **Length** (Shape) stretches or squeezes the whole shape; **Start again from** swaps in
-     another starting shape.
+   - **Length** (Shape) stretches or squeezes the whole shape; **Start again from** (a
+     menu) swaps in another starting shape.
    - **Model…** (New shape ▾, or Start again from) takes the outline of a `.stl`, `.step` or `.stp`
      file and gives you its points to change like any other shape's. The model is turned about the
      axis it's roundest about, and the outline follows it closely with as few points as it can; a
@@ -149,8 +152,10 @@ wrong mirrors anything asymmetric.
 
      **Twist** turns any of them round the axis along the stretch, in turns (0.25 is a quarter);
      more than 0 winds like an ordinary screw, below 0 the other way. Two or three Waves twisted make
-     a barley twist, more make a rope. **Ease in over** lets it grow out of the round part instead
-     of starting at a shoulder. **Start turned** lines one stretch up with the next. A
+     a barley twist, more make a rope. **Ends** sets how flutes stop: **Rounded** (a clean half
+     circle with a sharp edge, like the end a round-nosed bit leaves), **Square** (a shoulder) or
+     **Eased in**. **Ease in over** lets the others grow out of the round part instead of starting
+     at a shoulder. **Start turned** lines one stretch up with the next. A
      check says when the finishing cutter is too fat for the hollows.
    - Point at the drawing to see the **finishing cutter sitting on the outline** there, with
      the X, the distance from the axis and the diameter under the pointer. Where the cutter
@@ -652,6 +657,12 @@ A `.rcam` is an ordinary ZIP archive; rename it `.zip` to look inside:
 | `program.nc` | the G-code, when it's been generated |
 | `result.json`, `result.bin` | the toolpaths, previews and Indexed leftovers behind that G-code (typed arrays in the `.bin`) |
 
+**Save project… ▾ › STEP file for CAD** saves the part alone, for a CAD program. A shape drawn
+here comes out as a solid with real surfaces (cylinders, cones, turned curves, flats, smooth
+flutes and twists), in millimetres, lying along X from its chuck end. A part opened from a STEP
+gives that file back as it was; one from an STL is made of flat faces, one for each flat area of
+its mesh (40,000 at most). Threads aren't in it, just the plain rod.
+
 Save project opens your computer's Save As box, so you choose the folder and the name (it
 starts in the folder you saved to last). Browsers show that box only to a page on the same
 computer or at an https address, and only Chrome and Edge do: open ncSender from another
@@ -832,6 +843,9 @@ node test/e2e-v22.cjs test/slot_test.step out/             # Deepest below the a
 node test/e2e-v23.cjs test/chin_test.step out/             # flat end mills for finishing and Indexed: Shape, the Tool list, Generate
 node test/e2e-v24.cjs test/chin_test.step out/             # tool sizes and pass settings dimensioned in 3D; the view closes in and goes back
 node test/e2e-v25.cjs test/coil.stl out/                   # Simulate shows the inside of a part open down the middle
+node test/step-test.js                                    # the STEP file: every edge between two faces, sizes, read back by Open CASCADE
+node test/e2e-v44.cjs test/horn.stl out/                   # Save as STEP, the Start again from menu, the French rolling pin
+node test/e2e-v43.cjs out/                                 # Split: the Profile and the 3D view together
 node test/e2e-v42.cjs out/                                 # Threads: sizes, My threads, checks, 3D view, program, simulation
 node test/e2e-v27.cjs test/coil.stl out/                   # Finishing along the part, Parting's One cut only (tailstock end first), Simulate draws the part where it's cut to size
 node test/e2e-v28.cjs test/horn.stl test/coil.stl out/     # the same job on another computer: the part and toolpaths follow through ncSender

@@ -374,7 +374,7 @@ export function create(container, opts = {}) {
     ortho.left = -ortho.top * persp.aspect; ortho.right = ortho.top * persp.aspect; ortho.updateProjectionMatrix();
     requestRender();
   }
-  const ro = window.ResizeObserver ? new ResizeObserver(resize) : null;
+  const ro = window.ResizeObserver ? new ResizeObserver(() => { resize(); if (alive) draw(); }) : null;   // (drawn at once: a new size clears the picture)
   if (ro) ro.observe(container);
   resize();
 
@@ -717,7 +717,7 @@ export function create(container, opts = {}) {
     if (!tris || !tris.length) { requestRender(); return; }
     let geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(tris, 3));
-    geo = toCreasedNormals(geo, 35 * DEG);
+    geo = toCreasedNormals(geo, (opt.crease || 35) * DEG);
     geo.computeBoundingBox();
     bounds = geo.boundingBox.clone();
     partBad = !!opt.bad;

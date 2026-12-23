@@ -65,7 +65,7 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     ok(!s.on && !s.proftab && s.placing, 'to start with: no shape, no Profile view, Part placement as before');
     await page.click(sel('.rc-newshape')); await page.waitForTimeout(150);
     const menu = await page.$$eval(sel('.rc-shapepop button b'), (b) => b.map((x) => x.textContent));
-    ok(menu.join() === 'Dowel,Taper,Spindle,Candle stick,Vase,Pawn,Table leg,Barley twist,Fluted column,Oval handle,Model…', 'New shape, beside Open: ' + menu.join(', '));
+    ok(menu.join() === 'Dowel,Taper,French rolling pin,Spindle,Candle stick,Vase,Pawn,Table leg,Barley twist,Fluted column,Oval handle,Model…', 'New shape, beside Open: ' + menu.join(', '));
     await page.keyboard.press('Escape'); await page.waitForTimeout(100);
     ok(await page.$eval(sel('.rc-shapepop'), (p) => p.hidden), 'Esc shuts the menu');
 
@@ -173,7 +173,7 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
       });
       s = await st();
       // a candle stick again, and a point of its own for this at X 70, with room either side
-      await page.click(sel('[data-shape-preset=candle]')); await page.waitForTimeout(500);
+      await page.click(sel('[data-shape-start]')); await page.click(sel('[data-shape-preset=candle]')); await page.waitForTimeout(500);
       const gm = await at(70, 7.5);
       await page.mouse.dblclick(gm[0], gm[1] - 6); await page.waitForTimeout(600);
       s = await st();
@@ -258,7 +258,7 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     }
 
     // ---- a spindle: square shoulders a ball can't get into
-    await page.click(sel('[data-shape-preset=spindle]')); await page.waitForTimeout(500);
+    await page.click(sel('[data-shape-start]')); await page.click(sel('[data-shape-preset=spindle]')); await page.waitForTimeout(500);
     s = await st();
     const reach = s.msgs.find((m) => /can’t get all the way into the shape/.test(m));
     ok(s.name === 'Spindle' && s.pts.length === 12 && reach && /6\.35 mm ball/.test(reach) && s.left > 20, 'Start again from Spindle: ' + (reach || '').slice(0, 150));
@@ -274,7 +274,7 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     await page.click(sel('[data-pf=undo]')); await page.waitForTimeout(400);
 
     // ---- toolpaths from a drawn shape
-    await page.click(sel('[data-shape-preset=taper]')); await page.waitForTimeout(400);
+    await page.click(sel('[data-shape-start]')); await page.click(sel('[data-shape-preset=taper]')); await page.waitForTimeout(400);
     await type('#rc-shape-len', '60');
     await page.evaluate(() => { window.RotaryCam.__state.job.angle_step_deg = 6; });
     await page.click(sel('[data-tab="3d"]')); await page.waitForTimeout(600);

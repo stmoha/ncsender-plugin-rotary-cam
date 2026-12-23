@@ -41,4 +41,5 @@ jobs:
           node test/shape-test.js
           node test/outline-test.js
           node test/section-test.js
+          node test/step-test.js
           node test/thread-test.js

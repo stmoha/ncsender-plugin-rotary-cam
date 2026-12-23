@@ -99,7 +99,7 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     await page.click(sel('[data-pf=undo]')); await page.waitForTimeout(300);
     // ---- from the Shape section, a STEP file that isn't round
     const before = JSON.stringify((await st()).pts);
-    await pick('.rc-shape [data-shape-model]', path.join(__dirname, 'knight_test.step'));
+    await page.click(sel('[data-shape-start]')); await pick('.rc-shape [data-shape-model]', path.join(__dirname, 'knight_test.step'));
     s = await st();
     ok(s.on && s.name === 'knight_test' && s.pts.length <= 40 && s.msgs.some((m) => /isn’t round/.test(m)), 'Model… under Start again from takes a STEP: ' + s.pts.length + ' points; ' + s.msgs.find((m) => /Outline taken/.test(m)));
     await page.screenshot({ path: path.join(outDir || 'out', 'v39-knight.png') });
@@ -108,7 +108,7 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     ok(s.name === 'Turned leg' && JSON.stringify(s.pts) === before, 'Undo brings the shape before it back');
     // ---- a file that can't be read leaves everything alone
     const junk = path.join(outDir || 'out', 'junk.stl'); fs.writeFileSync(junk, 'not a model');
-    await pick('.rc-shape [data-shape-model]', junk);
+    await page.click(sel('[data-shape-start]')); await pick('.rc-shape [data-shape-model]', junk);
     s = await st();
     ok(s.on && s.name === 'Turned leg' && JSON.stringify(s.pts) === before && s.msgs.some((m) => /Could not take an outline from junk\.stl/.test(m)), 'a file it can’t read: it says so, and the shape stays');
     // ---- toolpaths from it, and still there after a reload

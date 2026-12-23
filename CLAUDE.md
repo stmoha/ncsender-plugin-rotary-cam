@@ -56,6 +56,8 @@ commands: README › Development.
 - `lib/cam-worker.js`: drop-cutter work in workers (OpenCAMLib WASM `lib/ocl.js`).
 - `lib/cam-sim.js`: stock simulation and what indexed passes should clean up.
 - `lib/rotary-ui.js`: the whole plugin UI (fields, form, checks, generate, save).
+- `lib/step-out.js`: the part as a STEP file. `shape` (drawn shapes: stretches × strips, one face each, shoulders where two
+  stretches differ) and `mesh`. `test/step-test.js`; FreeCAD's `python.exe` (on Stefan's PC) can check `isValid()` and volume.
 - `lib/chuck-probe.js`: Probe the chuck (the touches and the maths; the dialog is in
   rotary-ui.js). Tested against `test/harness/probe-machine.cjs`, a pretend rotary that
   also answers the harness's `/api/probe/start`.
@@ -154,8 +156,12 @@ A turns is the job's `a_sign`, set under Machine › Which way A turns.
   angle, `shapeRings` the mesh's points, which follow the twist so corners stay sharp). For flat sides
   the outline is half the size *across the flats*. Whatever scales or flips the points does `secs` too
   (`secScale`, `secFlip`). With none, `shapeTris` is as it was. The UI is `secsHtml` / `secField` /
-  `pfSide`. `test/section-test.js`, `test/e2e-v40.cjs`. Screw threads are a cutting strategy
+  `pfSide`. Flutes' `ends` (round, square, ease): a round end's length is `o.el` (`secEnds`), and its rings have
+  their own angles (`p`, `rimAngles`) so a row of points runs along the rim. `test/section-test.js`, `test/e2e-v40.cjs`. Screw threads are a cutting strategy
   of their own (below), not a cross-section.
+- Split (Profile and 3D together): `S.ui.split` (`on`, `dir`, `at`; localStorage `rcam.split`), on show when `splitFor(tab)`.
+  `S.ui.tab` stays `prof` or `3d`, so what's visible is `splitShown()`, not the tab. A dragged point redraws only the
+  3D picture (`shapeLive`); the part is made on letting go. `test/e2e-v43.cjs`.
 - Threads (`thread` strategy; "threads" block in cam-core): the sizes are on the strategy (`threadApply` from a
   preset or My threads, `job.my_threads`), `x0`/`x1` from the part's chuck end. `threadOn` places it, `threadRadius` is the
   one description of the finished surface: the 3D view's mesh (`threadTris`) and the simulation's target
