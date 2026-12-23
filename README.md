@@ -4,7 +4,7 @@ Simultaneous 4th-axis rotary CAM inside ncSender. Open an STL or STEP part, or d
 shape (a dowel, a spindle, a table leg, a barley twist) right there, rough it
 with a flat end mill in spiral layers, finish it with one continuous spiral (ball, flat or tapered ball end mill), follow it with a
 second tool only where the first couldn't reach,
-clean up under overhangs with indexed (3+1) passes, and simulate the program against
+cut screw threads, clean up under overhangs with indexed (3+1) passes, and simulate the program against
 the stock, then load the G-code straight into ncSender. This is the X/Z/A
 wrapping-around kind of rotary work that Fusion keeps behind the Machining Extension.
 
@@ -24,6 +24,17 @@ through (right).*
 
 *No model? Draw a turned shape right here: its outline in the Profile view, with every size
 on it (left), and the same vase simulated (right).*
+
+<p align="center"><img src="docs/images/twisted-shape.png" width="49%" alt="Split view of a twisted triangle: its outline and its twisting faces on top, the same shape in 3D underneath, and the Cross-sections settings on the left: Flat sides, 3 sides, 0.6 turns of twist, eased in over 1.6 inches."> <img src="docs/images/twisted-simulated.png" width="49%" alt="The twisted triangle simulated: carved out of 3.5 inch square stock, its three faces winding from a round foot, still held at both ends."></p>
+
+*It doesn't have to be round. Give the shape a cross-section and a twist: three flat sides and
+0.6 of a turn, with the Profile and 3D views together in **Split** (left), and simulated
+(right).*
+
+<p align="center"><img src="docs/images/threads.png" width="49%" alt="The Threads strategy open on the left: a 1-1/2 inch by 6 TPI wood tap size, a picture of the V bit in its groove, and every size to change. The threaded rod is in the 3D view, between the chuck and the tailstock."> <img src="docs/images/split-table-leg.png" width="49%" alt="Split view: the table leg’s outline with its sizes on top, and the same leg in 3D on the rotary underneath. It has a square top, one swell and a long taper."></p>
+
+*Wooden screws: pick a thread size and see the bit in its groove (left). A table leg to start
+from, its outline and the part together (right).*
 
 **New to it? Start with [MANUAL.md](MANUAL.md):** setting up the controller and the rotary, and what to check before the first carve.
 
@@ -143,6 +154,9 @@ wrong mirrors anything asymmetric.
      notice says how closely. It's the farthest the model reaches from the axis at each place, so
      holes aren't in it, and a model that isn't round comes out round (you're told when that
      happens; use **Open…** to carve it as it is). **Undo** brings back the shape before it.
+
+     ![The New shape menu open with the pointer on Baseball bat: the Profile and 3D views show the bat, marked not used yet, while the part is still the candle stick.](docs/images/start-from.png)
+
    - **Flip ends** swaps which end of the shape goes in the chuck.
    - **Cross-sections** (Part › Shape) make a stretch of the shape something other than round.
      Add as many stretches as you like; each has a **From** and **To**, and the rest stays round:
@@ -162,6 +176,9 @@ wrong mirrors anything asymmetric.
      **Eased in**. **Ease in over** lets the others grow out of the round part instead of starting
      at a shoulder. **Start turned** lines one stretch up with the next. A
      check says when the finishing cutter is too fat for the hollows.
+
+     ![A fluted column simulated, each flute ending in a clean half circle.](docs/images/fluted-column.png)
+
    - Point at the drawing to see the **finishing cutter sitting on the outline** there, with
      the X, the distance from the axis and the diameter under the pointer. Where the cutter
      **can't get all the way in** (a groove narrower than the bit, the inside of a square
