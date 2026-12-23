@@ -20,10 +20,12 @@ Simultaneous 4th-axis CAM inside ncSender: open an STL or STEP part or draw a sh
 - Old toolpaths leave the 3D view as soon as a setting changes, so they can't be mistaken for the new ones.
 - Toolpaths without Threads are the same as before.
 
+**Also new if you have 0.17.0:** 0.18.0, 0.19.0 and 0.19.1 didn’t come out on their own, so what they added is in this release too: cross-sections on drawn shapes, the side panel’s tabs, and the keep-out zone checks.
+
 **Since 0.2.0**
 - 0.19.1: the checks say when the keep-out zones aren't round the rotary, and one click moves them or leaves them
 - 0.19.0: the side panel has tabs (Part, CAM setups, Settings) with one section open at a time; checks mark their tab and take you to the setting
-- 0.18.0: cross-sections on a drawn shape (flat sides, ovals, flutes, reeds and waves, twisted or not); Table leg, Barley twist, Fluted column and Oval handle to start from (didn’t come out on its own, so it’s new here too)
+- 0.18.0: cross-sections on a drawn shape (flat sides, ovals, flutes, reeds and waves, twisted or not); Table leg, Barley twist, Fluted column and Oval handle to start from
 - 0.17.0: Model… starts a drawn shape from the outline of an STL or STEP file; Flip ends for a drawn shape
 - 0.16.0: draw a turned shape in the Profile view, no model needed (points, smooth curves, corners, handles), and see what the cutter can reach before generating; a new icon
 - 0.15.3: Corners can carry on until square stock is round; Corners goes as deep beside the ends of the part as over it
