@@ -1,6 +1,6 @@
 # Rotary CAM manual: setting up, and checking before the first carve
 
-Rotary CAM turns a part (STL or STEP) into a simultaneous 4th-axis program for ncSender on
+Rotary CAM turns a part (STL or STEP, or a shape you draw in it) into a simultaneous 4th-axis program for ncSender on
 a grblHAL machine. The rotary sits parallel to X: chuck at −X, tailstock at +X.
 
 Almost everything that goes wrong on a first carve is set up once and then stays right: the
@@ -336,7 +336,7 @@ Then zero (or measure) Z with the first tool, as above.
 
 1. **Open** a .stl, .step or .rcam. Check the **turning axis** (X, Y, Z buttons on the view),
    **Flip ends** (which end goes in the chuck), **Turn** (what faces up at A0) and **On axis**
-   (what's centred on the axis).
+   (what's centred on the axis). No model? **[Draw a shape](#draw-a-shape)** instead (below).
 2. **Stock & rotary:** shape and size; **Stock length** (the whole piece, the part in the
    jaws included) and **Clamping distance** (how far it goes into the jaws). The header
    shows the stock against what the part needs; red is too small. Either keep the part's
@@ -377,6 +377,9 @@ Then zero (or measure) Z with the first tool, as above.
      - **Air-cut it**, then cut a short piece on scrap and try it in the nut. If it's tight,
        raise **Make it smaller by**.
      - Use straight-grained hardwood. Small threads crumble in soft wood.
+
+     ![The Threads strategy: a 1-1/2 inch by 6 TPI size, the V bit in its groove, and the threaded rod in the 3D view](docs/images/threads.png)
+
    - **Parting** cuts the tailstock end first: the chuck end drives the part, so it stays
      whole until the other end is done. **One cut only** makes a single slot, a cutter
      wide, right beside the part, and leaves the rest of the tenon thick.
@@ -396,6 +399,37 @@ Then zero (or measure) Z with the first tool, as above.
    cut down to the part it draws the part itself; anything still in the stock's colours is
    material that's left.
 7. **Load into ncSender** (or Save to File Manager, Download .nc).
+
+### Draw a shape
+
+For a leg, a spindle, a handle or anything else turned, you don't need a model.
+
+1. **New shape ▾** lists shapes to start from. Point at one to see it in the views; click to
+   use it. Later, **Start again from** (Part › Shape) is the same list.
+
+   ![The New shape menu open with the pointer on Baseball bat: the Profile and 3D views show the bat, but the part doesn't change until you click](docs/images/start-from.png)
+
+2. Set its **Length**, then drag the points in the **Profile** view, or type their sizes on the
+   left. Double-click the outline to add a point. Scroll to zoom, drag the background to
+   move, **Fit** to see it all.
+3. **Split** shows the Profile and the 3D view together, so you see the part change as you drag.
+
+   ![Split view: a table leg's outline with its sizes on top, and the same leg in 3D on the rotary underneath](docs/images/split-table-leg.png)
+
+4. It's round until you say otherwise. **Cross-sections** (Part › Shape) gives a stretch of it
+   flat sides, an oval, flutes, reeds or waves, and **Twist** winds them round. The one below
+   is Flat sides with 3 sides, 0.6 turns of twist and Ease in over 1.6″.
+
+   ![Split view of a twisted triangle, with its Cross-sections settings on the left](docs/images/twisted-shape.png)
+
+5. Wood drawn red in the Profile view is what the finishing cutter can't get to. Use a smaller
+   cutter, or open that spot up.
+
+From here it's a part like any other: stock, tenons, setups, Generate, Simulate. To work on it in
+a CAD program, use the ▾ beside **Save project…** and pick the STEP file. Every setting is in the
+[README](README.md#using-it).
+
+![The twisted triangle simulated: carved out of 3.5 inch square stock, still held at both ends](docs/images/twisted-simulated.png)
 
 ---
 
