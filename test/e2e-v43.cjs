@@ -38,6 +38,8 @@ fs.mkdirSync(outDir, { recursive: true });
     await page.goto('about:blank'); await page.goto(`http://localhost:${PORT}/`); await page.click('#open');
     await page.waitForFunction(() => window.RotaryCam && window.RotaryCam.__state && window.RotaryCam.__state.tools.length > 0 && document.querySelector('#rcam-root .rc-side .rc-grp'), null, { timeout: 30000 });
     await page.waitForTimeout(1200); await UH.openGroups(page);
+    // (a shorter candle stick with more to it, that fits the stock)
+    await page.evaluate(() => { window.RotaryCamCore.SHAPE_PRESETS.filter((p) => p.id === 'candle')[0].pts = [[0, 0.95, 0], [0.35, 0.95, 0], [0.6, 0.55, 1], [1.1, 0.4, 1], [1.6, 0.62, 1], [2.2, 0.34, 1], [4, 0.3, 1], [4.6, 0.55, 1], [5, 0.36, 1], [5.4, 0.7, 1], [6, 0.78, 0]]; });
   };
   const tab = async (t) => { await page.click(sel(`[data-tab="${t}"]`)); await page.waitForTimeout(350); };
   const shot = (n) => page.screenshot({ path: path.join(outDir, n + '.png') });

@@ -55,6 +55,8 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     await page.click('#open');
     await page.waitForFunction(() => window.RotaryCam && window.RotaryCam.__state && window.RotaryCam.__state.tools.length > 0 && document.querySelector('#rcam-root .rc-side .rc-grp'), null, { timeout: 30000 });
     await page.waitForTimeout(1200);
+    // (a candle stick with more to it than the real one: beads and coves, 11 points)
+    await page.evaluate(() => { window.RotaryCamCore.SHAPE_PRESETS.filter((p) => p.id === 'candle')[0].pts = [[0, 0.95, 0], [0.35, 0.95, 0], [0.6, 0.55, 1], [1.1, 0.4, 1], [1.6, 0.62, 1], [2.2, 0.34, 1], [4, 0.3, 1], [4.6, 0.55, 1], [5, 0.36, 1], [5.4, 0.7, 1], [6, 0.78, 0]]; });
     await UH.openGroups(page);
   };
   const newShape = async (id) => { await page.click(sel('.rc-newshape')); await page.waitForTimeout(150); await page.click(sel(`[data-shape-new=${id}]`)); await page.waitForTimeout(500); };
@@ -65,7 +67,7 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     ok(!s.on && !s.proftab && s.placing, 'to start with: no shape, no Profile view, Part placement as before');
     await page.click(sel('.rc-newshape')); await page.waitForTimeout(150);
     const menu = await page.$$eval(sel('.rc-shapepop button b'), (b) => b.map((x) => x.textContent));
-    ok(menu.join() === 'Dowel,Taper,French rolling pin,Spindle,Candle stick,Vase,Pawn,Table leg,Barley twist,Fluted column,Oval handle,Model…', 'New shape, beside Open: ' + menu.join(', '));
+    ok(menu.join() === 'Dowel,Taper,French rolling pin,Baseball bat,Woodworking mallet,Spindle,Candle stick,Vase,Pawn,Table leg,Barley twist,Fluted column,Oval handle,Model…', 'New shape, beside Open: ' + menu.join(', '));
     await page.keyboard.press('Escape'); await page.waitForTimeout(100);
     ok(await page.$eval(sel('.rc-shapepop'), (p) => p.hidden), 'Esc shuts the menu');
 
@@ -95,9 +97,11 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     await drag([0, 23.75], [12, 20]);
     s = await st();
     ok(s.pts[0].x === 0 && s.pts[0].r === 20 && s.pill[2] === true, 'the chuck end only slides in and out (X stays 0): ' + JSON.stringify(s.pts[0]));
+    const still = JSON.stringify(s.pts);
     await drag([75, 8], [75, 30]);
     s = await st();
-    ok(JSON.stringify(s.pts) === JSON.stringify((await st()).pts) && s.pts.length === 11 && s.sel === 0, 'dragging where there’s no point moves nothing');
+    ok(JSON.stringify(s.pts) === still && await page.evaluate(() => !!window.RotaryCam.pf.cam) && s.pts.length === 11 && s.sel === 0, 'dragging where there’s no point moves the view, not the shape');
+    await page.click(sel('[data-pf=fit]')); await page.waitForTimeout(200);
 
     // ---- type sizes: in the Shape section, and on the drawing
     await type('.rc-pt[data-pt="4"] input[data-shape=r]', '12.7');
@@ -257,17 +261,17 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
       await page.click(sel('[data-tab=prof]')).catch(() => {}); await page.waitForTimeout(400);
     }
 
-    // ---- a spindle: square shoulders a ball can't get into
-    await page.click(sel('[data-shape-start]')); await page.click(sel('[data-shape-preset=spindle]')); await page.waitForTimeout(500);
+    // ---- a table leg: a square shoulder a ball can't get into
+    await page.click(sel('[data-shape-start]')); await page.click(sel('[data-shape-preset=leg]')); await page.waitForTimeout(500);
     s = await st();
     const reach = s.msgs.find((m) => /can’t get all the way into the shape/.test(m));
-    ok(s.name === 'Spindle' && s.pts.length === 12 && reach && /6\.35 mm ball/.test(reach) && s.left > 20, 'Start again from Spindle: ' + (reach || '').slice(0, 150));
+    ok(s.name === 'Table leg' && s.pts.length === 6 && reach && /6\.35 mm ball/.test(reach) && s.left > 20, 'Start again from Table leg: ' + (reach || '').slice(0, 150));
     await page.hover(sel('.rc-msgs .rc-xat')); await page.waitForTimeout(250);
     ok((await st()).hl, 'pointing at the place in the check marks it on the drawing');
     await page.mouse.move(5, 5); await page.waitForTimeout(200);
-    await page.screenshot({ path: path.join(outDir || 'out', 'v38-spindle.png') });
+    await page.screenshot({ path: path.join(outDir || 'out', 'v38-leg.png') });
     const thin0 = s.msgs.some((m) => /The shape is only/.test(m));
-    await type('.rc-pt[data-pt="7"] input[data-shape=r]', '3');
+    await type('.rc-pt[data-pt="3"] input[data-shape=r]', '3');
     s = await st();
     const thin = s.msgs.find((m) => /The shape is only/.test(m));
     ok(!thin0 && thin && /Ø[\d.]+ mm at [\d.]+ mm from its chuck end/.test(thin), 'a very thin place: ' + (thin || '').slice(0, 90));

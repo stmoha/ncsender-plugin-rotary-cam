@@ -100,7 +100,7 @@ wrong mirrors anything asymmetric.
    in the units shown. Up and Down step it by 1 (Shift 10, Alt 0.1, Ctrl 0.001). A field
    that can't be read turns red and says why when you point at it.
    **Draw a turned shape instead of opening a file.** **New shape ▾** starts one from a
-   Dowel, Taper, French rolling pin, Spindle, Candle stick, Vase, Pawn, Table leg, Barley twist, Fluted column or
+   Dowel, Taper, French rolling pin, Baseball bat, Woodworking mallet, Spindle, Candle stick, Vase, Pawn, Table leg, Barley twist, Fluted column or
    Oval handle, or from the outline of a **Model…**
    (below). It becomes the part: stock, tenons,
    every strategy, the checks, Simulate and project files work as for a file. You set its
@@ -131,7 +131,12 @@ wrong mirrors anything asymmetric.
      (or Delete) takes the chosen point out; the arrow keys nudge it; **Undo** (Ctrl+Z on the
      drawing) takes back the last change.
    - **Length** (Shape) stretches or squeezes the whole shape; **Start again from** (a
-     menu) swaps in another starting shape.
+     menu) swaps in another starting shape. Point at one in either menu (or use the arrow keys)
+     and the Profile and 3D views show it; move off the menu and yours is back, unchanged. Click
+     one to use it; **Undo** takes that back too.
+   - **Move about** the drawing as in 3D: scroll to zoom in where the pointer is, drag the
+     background (or anywhere with the right button) to move it, two fingers on a touch screen.
+     **Fit** (0 on the drawing) shows the whole shape again; + and − zoom too.
    - **Model…** (New shape ▾, or Start again from) takes the outline of a `.stl`, `.step` or `.stp`
      file and gives you its points to change like any other shape's. The model is turned about the
      axis it's roundest about, and the outline follows it closely with as few points as it can; a
@@ -844,6 +849,7 @@ node test/e2e-v23.cjs test/chin_test.step out/             # flat end mills for 
 node test/e2e-v24.cjs test/chin_test.step out/             # tool sizes and pass settings dimensioned in 3D; the view closes in and goes back
 node test/e2e-v25.cjs test/coil.stl out/                   # Simulate shows the inside of a part open down the middle
 node test/step-test.js                                    # the STEP file: every edge between two faces, sizes, read back by Open CASCADE
+node test/e2e-v45.cjs test/horn.stl out/                   # Profile: zoom, move, Fit; previews of the shapes to start from
 node test/e2e-v44.cjs test/horn.stl out/                   # Save as STEP, the Start again from menu, the French rolling pin
 node test/e2e-v43.cjs out/                                 # Split: the Profile and the 3D view together
 node test/e2e-v42.cjs out/                                 # Threads: sizes, My threads, checks, 3D view, program, simulation

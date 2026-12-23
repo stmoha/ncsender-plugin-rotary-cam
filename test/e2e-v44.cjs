@@ -43,7 +43,7 @@ fs.mkdirSync(outDir, { recursive: true });
     ok(!(await page.isVisible(sel('.rc-startpop'))) && (await page.$$(sel('.rc-startbtn'))).length === 1, 'Start again from is one button');
     await page.click(sel('.rc-startbtn')); await page.waitForTimeout(150);
     const items = await page.$$eval(sel('.rc-startpop button b'), (b) => b.map((x) => x.textContent));
-    ok(items.length === 12 && items[11] === 'Model…', 'its menu: ' + items.join(', '));
+    ok(items.length === 14 && items[13] === 'Model…', 'its menu: ' + items.join(', '));
     await page.screenshot({ path: path.join(outDir, 'v44-menu.png') });
     await page.keyboard.press('Escape'); ok(!(await page.isVisible(sel('.rc-startpop'))), 'Esc shuts it');
     await page.click(sel('.rc-startbtn')); await page.click(sel('.rc-name')); ok(!(await page.isVisible(sel('.rc-startpop'))), 'so does a click elsewhere');

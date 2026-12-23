@@ -73,7 +73,7 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
     };
     // ---- a turned STL, standing on its end
     const stl = path.join(outDir || 'out', 'Turned leg.stl');
-    const src = core.shapePreset('spindle', 'mm').pts, flatT = core.shapeTris(src), up = new Float32Array(flatT.length);
+    const src = [[0, 20, 0], [15, 20, 0], [15, 15, 0], [25, 11.25, 1], [37.5, 21.25, 1], [50, 11.25, 1], [80, 17.5, 1], [115, 9, 1], [127.5, 15.5, 1], [135, 10, 0], [135, 18.75, 0], [150, 18.75, 0]].map((q) => ({ x: q[0], r: q[1], s: !!q[2] })), flatT = core.shapeTris(src), up = new Float32Array(flatT.length);
     for (let i = 0; i < flatT.length; i += 3) { up[i] = flatT[i + 1] + 30; up[i + 1] = flatT[i + 2] - 8; up[i + 2] = flatT[i]; }
     const buf = Buffer.alloc(84 + up.length / 9 * 50); buf.writeUInt32LE(up.length / 9, 80);
     for (let i = 0; i < up.length / 9; i++) for (let k = 0; k < 9; k++) buf.writeFloatLE(up[i * 9 + k], 84 + i * 50 + 12 + 4 * k);

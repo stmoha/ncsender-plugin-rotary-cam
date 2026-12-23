@@ -29,7 +29,7 @@ function solid(t) {
   ok(f.length === 3 && f[0].x === 0 && f[1].x === 0 && f[1].r === 0 && f[1].s === true && f[2].x === 35, 'points start at x 0, never go back along the part, never below the axis; unreadable ones are dropped');
   ok(core.shapeFix([{ x: 0, r: 5 }]).length === 2 && core.shapeFix(null).length === 2, 'fewer than two points: a dowel to start from');
   const mm = core.shapePreset('candle', 'mm'), inch = core.shapePreset('candle', 'in');
-  ok(mm.name === 'Candle stick' && near(mm.pts[mm.pts.length - 1].x, 150) && near(inch.pts[inch.pts.length - 1].x, 152.4), 'a starting shape is 150 mm long for a metric job, 6 in for an inch one');
+  ok(mm.name === 'Candle stick' && near(mm.pts[mm.pts.length - 1].x, 225) && near(inch.pts[inch.pts.length - 1].x, 228.6), 'a starting shape is in round sizes: 225 mm long for a metric job, 9 in for an inch one');
   ok(core.SHAPE_PRESETS.every((p) => core.shapePreset(p.id, 'in').pts.length >= 2), core.SHAPE_PRESETS.length + ' shapes to start from: ' + core.SHAPE_PRESETS.map((p) => p.name).join(', '));
 }
 
@@ -94,7 +94,7 @@ function solid(t) {
   // placed like a file's part: the axis stays on the rotary's whichever way it's centred
   const job = core.prepareJob(core.deepMerge(core.DEFAULTS, { model: { centre: 'origin' } }));
   const t = core.shapeTris(core.shapePreset('candle', 'mm').pts), mb = core.placeMesh(t, job.model, core.chuckLead(job)), mb2 = core.placeMesh(t, Object.assign({}, job.model, { centre: 'bbox' }), core.chuckLead(job));
-  ok(near(mb.min[1], -mb.max[1], 1e-5) && near(mb.min[2], -mb.max[2], 1e-5) && near(mb.rmax, 0.95 * 25, 1e-4) && near(mb.max[0] - mb.min[0], 150, 1e-4) && mb.ends.lo && mb.ends.hi, 'placed on the rotary: on the axis, ' + mb.rmax.toFixed(2) + ' mm at its widest, both ends go all the way round');
+  ok(near(mb.min[1], -mb.max[1], 1e-5) && near(mb.min[2], -mb.max[2], 1e-5) && near(mb.rmax, 0.95 * 25, 1e-4) && near(mb.max[0] - mb.min[0], 225, 1e-4) && mb.ends.lo && mb.ends.hi, 'placed on the rotary: on the axis, ' + mb.rmax.toFixed(2) + ' mm at its widest, both ends go all the way round');
   ok(near(mb2.min[1], mb.min[1], 1e-5) && near(mb2.max[2], mb.max[2], 1e-5), 'the same placed by the centre of the part');
 }
 
@@ -123,6 +123,8 @@ function solid(t) {
   let low = 0;
   core.SHAPE_PRESETS.forEach((pr) => [ball, flat, small, taper].forEach((c) => { const R = core.shapeReach(core.shapePreset(pr.id, 'mm').pts, c); for (let i = 0; i < R.n; i++) low = Math.min(low, R.cut[i] - R.r[i], R.tip[i]); }));
   ok(low > -1e-9, 'every starting shape, every cutter: what the cutter leaves is never below the outline, and its tip never below the axis');
+  // MLB rule 3.02(a): no thicker than 2.61 in, no longer than 42 in
+  ['in', 'mm'].forEach((u) => { const q = core.shapeSample(core.shapePreset('bat', u).pts, 4001), d = 2 * Math.max(...q.r) / 25.4; ok(d <= 2.61 && d > 2.4 && q.len / 25.4 <= 42, 'the baseball bat (' + u + '): Ø' + d.toFixed(3) + ' in at its thickest, ' + (q.len / 25.4).toFixed(1) + ' in long: within MLB’s 2.61 and 42'); });
   const pawnPts = core.shapePreset('pawn', 'in').pts, pawn = core.shapeReach(pawnPts, ball);
   // its head is a ball: 0.28 in radius about x 1.72 in, from the neck to the top
   let offRound = 0;
@@ -135,7 +137,8 @@ function solid(t) {
 
 // ---- the engine finishes the mesh where the outline says
 (async () => {
-  const pts = core.shapePreset('spindle', 'mm').pts;
+  // beads, coves and square shoulders
+  const pts = [[0, 20, 0], [15, 20, 0], [15, 15, 0], [25, 11.25, 1], [37.5, 21.25, 1], [50, 11.25, 1], [80, 17.5, 1], [115, 9, 1], [127.5, 15.5, 1], [135, 10, 0], [135, 18.75, 0], [150, 18.75, 0]].map((q) => ({ x: q[0], r: q[1], s: !!q[2] }));
   const job = core.prepareJob(core.deepMerge(core.DEFAULTS, { stock: { shape: 'round', dia: 50 }, tenons: { enabled: false }, angle_step_deg: 30, model: { centre: 'origin', part_start_x: 30 }, finish: { pitch: 0.5 }, rig: { x0_ahead: 0 } }));
   core.migrateSetups(job, {});
   const mb = core.placeMesh(core.shapeTris(pts), job.model, core.chuckLead(job)), wm = core.workMesh(job, mb), p = core.plan(job, wm);

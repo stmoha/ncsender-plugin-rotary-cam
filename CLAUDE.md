@@ -159,6 +159,9 @@ A turns is the job's `a_sign`, set under Machine › Which way A turns.
   `pfSide`. Flutes' `ends` (round, square, ease): a round end's length is `o.el` (`secEnds`), and its rings have
   their own angles (`p`, `rimAngles`) so a row of points runs along the rim. `test/section-test.js`, `test/e2e-v40.cjs`. Screw threads are a cutting strategy
   of their own (below), not a cross-section.
+- Profile's pan and zoom: `PF.cam` (`k` px per mm, and the x and r in the middle of the view; null = fitted), applied in `drawProf`.
+  Previews of the menus' shapes: `PF.peek` (`peekShape`, `peekEnd`). `drawProfile` swaps it into `job.shape` only while it draws, and
+  `syncViewer` does nothing while one is up in 3D (`peekCam`), so nothing about the job changes. `test/e2e-v45.cjs`.
 - Split (Profile and 3D together): `S.ui.split` (`on`, `dir`, `at`; localStorage `rcam.split`), on show when `splitFor(tab)`.
   `S.ui.tab` stays `prof` or `3d`, so what's visible is `splitShown()`, not the tab. A dragged point redraws only the
   3D picture (`shapeLive`); the part is made on letting go. `test/e2e-v43.cjs`.
