@@ -398,7 +398,8 @@ Then zero (or measure) Z with the first tool, as above.
    cuts below the part, the collet nut and spindle against the rotary. Where the stock is
    cut down to the part it draws the part itself; anything still in the stock's colours is
    material that's left.
-7. **Load into ncSender** (or Save to File Manager, Download .nc).
+7. **Load into ncSender**. To keep the G-code instead, **Save ▾** puts it in the File Manager or
+   on this computer.
 
 ### Draw a shape
 
@@ -426,7 +427,7 @@ For a leg, a spindle, a handle or anything else turned, you don't need a model.
    cutter, or open that spot up.
 
 From here it's a part like any other: stock, tenons, setups, Generate, Simulate. To work on it in
-a CAD program, use the ▾ beside **Save project…** and pick the STEP file. Every setting is in the
+a CAD program, use **Save ▾** and pick the STEP file. Every setting is in the
 [README](README.md#using-it).
 
 ![The twisted triangle simulated: carved out of 3.5 inch square stock, still held at both ends](docs/images/twisted-simulated.png)
@@ -499,7 +500,7 @@ a CAD program, use the ▾ beside **Save project…** and pick the STEP file. Ev
 
 - Settings are saved in ncSender as you go, so they're the same on every computer that
   opens it, and changes made on one computer are picked up by the others.
-- **Save project** keeps the part, settings and toolpaths in one `.rcam` file, wherever you
+- **Save ▾ › Project** keeps the part, settings and toolpaths in one `.rcam` file, wherever you
   choose in the Save As box. On another computer, at an address like `http://192.168.1.50:8090`,
   the browser downloads it instead: turn on *Ask where to save each file* in its download
   settings to choose the folder there too.

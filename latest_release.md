@@ -1,52 +1,13 @@
-## Rotary CAM 0.20.0 (beta)
+## Rotary CAM 0.20.1 (beta)
 
 Simultaneous 4th-axis CAM inside ncSender: open an STL or STEP part or draw a shape, rough and finish it around the A axis, clean up what the rotary passes can't reach with indexed passes, simulate it against the stock, and load the G-code straight into ncSender. Install it from ncSender › Settings › Plugins, or with the ZIP below (Install Plugin); updates show there as *Update available*. New to it? Read the [manual](https://github.com/stmoha/ncsender-plugin-rotary-cam/blob/main/MANUAL.md) before the first carve, and air-cut the first program on a new setup.
 
-**New in 0.20.0**
-- **Threads: cut a wooden screw.** A new strategy that cuts a screw thread on a plain round rod, for vise screws, clamps, threaded dowels and legs.
-- **65 sizes to pick from**, inch and metric: wooden vise screws, the sizes metal vise screws are sold in, wood taps you can buy for the nut, Acme, trapezoidal, UNC and metric M. Or type your own and keep it under My threads.
-- Right- or left-hand, up to 4 starts, and ends that fade out, stop in a groove or have a chamfer.
-- Works with a V bit of the thread's angle (a small one steps its way down a deep groove), a narrower one, or a small flat end mill for Acme and trapezoidal. It shows the bit in the groove, how it will be cut and what size to make the nut.
-- Start from a square blank: rough and finish it to a dowel, then thread it. One click makes the dowel the size the thread needs.
-- The thread shows on the part in 3D, and Simulate checks it like everything else.
-- **Before the first one:** check which way A turns (Settings › Machine), since a wrong setting makes a left-hand screw. Air-cut it, then try a short piece on scrap in its nut.
-
-<p align="center"><img src="https://raw.githubusercontent.com/stmoha/ncsender-plugin-rotary-cam/main/docs/images/threads.png" width="100%" alt="The Threads strategy open on the left: a 1-1/2 inch by 6 TPI wood tap size, a picture of the V bit in its groove, and every size to change. The threaded rod is in the 3D view, between the chuck and the tailstock."></p>
-<p align="center"><sub>Threads: pick a size or type your own. The picture shows the bit in the groove, and the thread is on the part in 3D.</sub></p>
-
-- **Split** shows the Profile and the 3D view together while you draw a shape, and the part in 3D follows the point you drag. Stacked or side by side, with a bar to give one more room.
-
-<p align="center"><img src="https://raw.githubusercontent.com/stmoha/ncsender-plugin-rotary-cam/main/docs/images/split-table-leg.png" width="100%" alt="Split view: the table leg’s outline with its sizes on top, and the same leg in 3D on the rotary underneath. It has a square top, one swell and a long taper."></p>
-<p align="center"><sub>Split: the Table leg’s outline and the part it makes, together.</sub></p>
-
-- **Flutes can have rounded ends**, a clean half circle with a sharp edge, or square ones, or be eased in as before (Part › Shape › Cross-sections › Ends). Shapes you already have stay as they were until you change it.
-
-<p align="center"><img src="https://raw.githubusercontent.com/stmoha/ncsender-plugin-rotary-cam/main/docs/images/fluted-column.png" width="100%" alt="A fluted column simulated, each flute ending in a clean half circle."></p>
-<p align="center"><sub>The Fluted column, simulated: every flute stops in a clean half circle.</sub></p>
-
-- **Save the part as a STEP file** for a CAD program (the ▾ beside Save project). Shapes drawn here come out as solids with real curved surfaces, not little triangles.
-- **New shapes to start from:** French rolling pin, baseball bat and woodworking mallet. The spindle, candle stick and table leg are plainer and closer to the length you'd make them; the barley twist is longer too.
-- **See a shape before you pick it:** point at one in the New shape or Start again from menu and the Profile and 3D views show it. Move away and yours is back.
-
-<p align="center"><img src="https://raw.githubusercontent.com/stmoha/ncsender-plugin-rotary-cam/main/docs/images/start-from.png" width="100%" alt="The New shape menu open with the pointer on Baseball bat: the Profile and 3D views show the bat, marked not used yet, while the part is still the candle stick."></p>
-<p align="center"><sub>Pointing at Baseball bat shows it in both views. The part is still the candle stick until you click.</sub></p>
-
-- **Zoom and move the Profile view:** scroll to zoom, drag the background to move, Fit to see it all.
-- Edges on drawn shapes show crisply in 3D.
-- Old toolpaths leave the 3D view as soon as a setting changes, so they can't be mistaken for the new ones.
-- Toolpaths without Threads are the same as before.
-
-**Also new if you have 0.17.0:** 0.18.0, 0.19.0 and 0.19.1 didn’t come out on their own, so what they added is in this release too: cross-sections on drawn shapes, the side panel’s tabs, and the keep-out zone checks.
-
-**Try this: a twisted shape that isn’t round.** Draw an outline, then Part › Shape › Cross-sections › **+ Flat sides**. Set Sides to 3, Twist to 0.6 turns and Ease in over to 1.6″, and it winds out of a round foot. Oval, Waves, Reeds and Flutes twist the same way.
-
-<p align="center"><img src="https://raw.githubusercontent.com/stmoha/ncsender-plugin-rotary-cam/main/docs/images/twisted-shape.png" width="100%" alt="Split view of a twisted triangle: its outline and its twisting faces on top, the same shape in 3D underneath, and the Cross-sections settings on the left: Flat sides, 3 sides, 0.6 turns of twist, eased in over 1.6 inches."></p>
-<p align="center"><sub>A twisted triangle. Its cross-section is set on the left, and both views follow.</sub></p>
-
-<p align="center"><img src="https://raw.githubusercontent.com/stmoha/ncsender-plugin-rotary-cam/main/docs/images/twisted-simulated.png" width="100%" alt="The twisted triangle simulated: carved out of 3.5 inch square stock, its three faces winding from a round foot, still held at both ends."></p>
-<p align="center"><sub>The same shape simulated, carved out of 3.5″ square stock.</sub></p>
+**New in 0.20.1**
+- **One Save button.** Save project, Save to File Manager and Download .nc are now one **Save** menu, next to Load into ncSender: the project, the G-code (to ncSender's File Manager or to this computer), or the part as a STEP file for a CAD program.
+- Toolpaths are the same as in 0.20.0.
 
 **Since 0.2.0**
+- 0.20.0: Threads, to cut wooden screws, with 65 sizes to pick from; Split shows the Profile and 3D together; rounded flute ends; save the part as a STEP file for CAD; French rolling pin, baseball bat and mallet to start from; the Profile view zooms and moves
 - 0.19.1: the checks say when the keep-out zones aren't round the rotary, and one click moves them or leaves them
 - 0.19.0: the side panel has tabs (Part, CAM setups, Settings) with one section open at a time; checks mark their tab and take you to the setting
 - 0.18.0: cross-sections on a drawn shape (flat sides, ovals, flutes, reeds and waves, twisted or not); Table leg, Barley twist, Fluted column and Oval handle to start from

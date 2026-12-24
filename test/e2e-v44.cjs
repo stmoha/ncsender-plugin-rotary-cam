@@ -1,4 +1,4 @@
-// Save as STEP (the menu beside Save project), the Start again from menu, the French rolling pin.
+// Save as STEP (in the Save menu), the Start again from menu, the French rolling pin.
 // node test/e2e-v44.cjs <part.stl> <outdir> [--port N]
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
@@ -22,8 +22,8 @@ fs.mkdirSync(outDir, { recursive: true });
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   const msgs = () => page.$$eval(sel('.rc-toasts .rc-msg, #rcam-root .rc-msgs .rc-msg'), (m) => m.map((x) => x.textContent).join(' | '));
   const step = async (name) => {
-    await page.click(sel('.rc-savemore'));
-    const [d] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click(sel('[data-save=step]'))]);
+    await page.click(sel('.rc-savemenu'));
+    const [d] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click(sel('.rc-savestep'))]);
     const f = path.join(outDir, name + '.step'); await d.saveAs(f); await page.waitForTimeout(300);
     return { name: d.suggestedFilename(), text: fs.readFileSync(f, 'utf8'), msg: await msgs() };
   };
@@ -33,7 +33,7 @@ fs.mkdirSync(outDir, { recursive: true });
     await page.waitForFunction(() => window.RotaryCam && window.RotaryCam.__state && window.RotaryCam.__state.tools.length > 0 && document.querySelector('#rcam-root .rc-side .rc-grp'), null, { timeout: 30000 });
     await page.waitForTimeout(1000);
     await page.evaluate(() => { window.RotaryCam.noPicker = true; });   // a download, not the computer's Save As box
-    ok(await page.$eval(sel('.rc-savemore'), (b) => b.disabled), 'nothing to save yet');
+    ok(await page.$eval(sel('.rc-savemenu'), (b) => b.disabled), 'nothing to save yet');
     await page.click(sel('.rc-newshape')); await page.click(sel('[data-shape-new=pin]')); await page.waitForTimeout(500);
     const pin = await page.evaluate(() => { const S = window.RotaryCam.__state, c = window.RotaryCamCore, k = S.units === 'in' ? 25.4 : 25, s = c.shapeSample(S.job.shape.pts), at = (x) => s.r[Math.round(x * k / s.dx)] / k; return { name: S.job.shape.name, len: s.len / k, mid: [at(7), at(10), at(13)], max: Math.max(...s.r) / k, end: at(0.2), sym: Math.max(...Array.from(s.r).map((r, i) => Math.abs(r - s.r[s.n - 1 - i]))) / k }; });
     ok(pin.name === 'French rolling pin' && Math.abs(pin.len - 20) < 1e-6 && pin.mid.every((r) => Math.abs(r - 0.875) < 1e-4) && pin.max < 0.8751 && pin.end < 0.52 && pin.sym < 1e-3, 'French rolling pin: 20 long, 1.75 thick and straight in the middle, the same taper to both ends');
@@ -59,9 +59,9 @@ fs.mkdirSync(outDir, { recursive: true });
     const again = await step('again');
     ok(again.text === s.text && /the STEP file you opened/.test(again.msg), 'a part opened from a STEP: that file again, as it was');
     await openFile(stl);
-    await page.click(sel('.rc-savemore'));
+    await page.click(sel('.rc-savemenu'));
     const got = page.waitForEvent('download', { timeout: 30000 }).then((d) => d.suggestedFilename(), () => null);
-    await page.click(sel('[data-save=step]'));
+    await page.click(sel('.rc-savestep'));
     await page.waitForFunction(() => !window.RotaryCam.__state.busy && /flat faces|too many/.test(document.querySelector('#rcam-root').textContent), null, { timeout: 60000 });
     const m = await msgs(), big = /too many/.test(m);
     ok(big || /flat faces, as in the STL/.test(m), 'an STL: ' + (big ? 'refused, ' : await got + ', ') + m.slice(0, 200));

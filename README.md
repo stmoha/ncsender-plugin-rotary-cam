@@ -444,7 +444,8 @@ wrong mirrors anything asymmetric.
    stock is drawn the old way so the red can't hide. From the start of Indexed the view shows the part inside a see-through
    stock, with what the rotary passes left as yellow blocks that disappear as Indexed
    cuts them; anything still yellow at the end is what nothing reached.
-8. **Load into ncSender**, **Save to File Manager** (in `Rotary CAM/`) or **Download .nc**.
+8. **Load into ncSender**, or **Save ▾** beside it: the G-code to ncSender's File Manager (in
+   `Rotary CAM/`) or to this computer (.nc), the whole project, or the part as a STEP file.
 9. **Probe the chuck** (beside Generate toolpaths) finds the work zero for
    you in a dialog laid out like ncSender's own probe dialog (jog pad with the red stop in
    the middle, the connection test beside Start Probe). Touch with a round **pin** and a clip (a dowel
@@ -563,7 +564,7 @@ wrong mirrors anything asymmetric.
    **Danger** (*The part won't come out as drawn between X14 and X20: Finishing can't get
    down to it there and leaves up to 10 mm uncut. Any lower and the collet nut would come
    too close to the chuck… give the tool at least 38 mm stickout, or move the part further
-   from the jaws*), and **Load into ncSender**, **Save to File Manager** and **Download**
+   from the jaws*), and **Load into ncSender** and the G-code lines in the **Save** menu
    ask again before going ahead. It counts only what's left on the part (more than 0.1 mm):
    a ball held up where it rolls off the end of the part onto a tenon leaves nothing there,
    since the passes over the part cut that edge anyway. Roughing staying up is a yellow
@@ -660,7 +661,7 @@ wrong mirrors anything asymmetric.
      so the simulation looks fine. It says to check Z0 first: Z zeroed with a probe or a
      bit the tool setter never measured is off by the difference in length once the next
      tool is measured, and that looks just like too little travel.
-12. **Save project…** keeps the whole job in one `.rcam` file; **Open…** brings it back:
+12. **Save ▾ › Project** keeps the whole job in one `.rcam` file; **Open…** brings it back:
    the part, every setting, the tools, and the G-code and toolpaths if they were generated,
    ready to simulate or load without calculating again. The rotary, spindle and tool change
    settings stay this machine's. (If ncSender's units, the axis rates, or the rotary,
@@ -679,13 +680,13 @@ A `.rcam` is an ordinary ZIP archive; rename it `.zip` to look inside:
 | `program.nc` | the G-code, when it's been generated |
 | `result.json`, `result.bin` | the toolpaths, previews and Indexed leftovers behind that G-code (typed arrays in the `.bin`) |
 
-**Save project… ▾ › STEP file for CAD** saves the part alone, for a CAD program. A shape drawn
+**Save ▾ › STEP file for CAD** saves the part alone, for a CAD program. A shape drawn
 here comes out as a solid with real surfaces (cylinders, cones, turned curves, flats, smooth
 flutes and twists), in millimetres, lying along X from its chuck end. A part opened from a STEP
 gives that file back as it was; one from an STL is made of flat faces, one for each flat area of
 its mesh (40,000 at most). Threads aren't in it, just the plain rod.
 
-Save project opens your computer's Save As box, so you choose the folder and the name (it
+Project and STEP file open your computer's Save As box, so you choose the folder and the name (it
 starts in the folder you saved to last). Browsers show that box only to a page on the same
 computer or at an https address, and only Chrome and Edge do: open ncSender from another
 computer at a plain address like `http://192.168.1.50:8090` and it's a download instead. To choose
@@ -778,8 +779,8 @@ Rotary CAM closes, so it's there on every computer that opens Rotary CAM on that
 and after updates. Several computers can have it open at once: a save only writes what that
 window changed and keeps everyone else's changes (if two change the same setting, the later
 one stands). Each window also checks ncSender every few seconds, whenever it comes back to
-the front, and before every command (Generate, Load into ncSender, Save to File Manager,
-Download, Save project, Simulate), so a change made on another computer is in before
+the front, and before every command (Generate, Load into ncSender, saving G-code
+or the project, Simulate), so a change made on another computer is in before
 anything is made or sent. If it means the toolpaths no longer match the settings, they're
 dropped rather than loaded, and the message says which settings changed; a field you're
 typing in is left alone until you leave it. If ncSender can't be reached it keeps trying
@@ -868,6 +869,7 @@ node test/e2e-v25.cjs test/coil.stl out/                   # Simulate shows the 
 node test/step-test.js                                    # the STEP file: every edge between two faces, sizes, read back by Open CASCADE
 node test/e2e-v45.cjs test/horn.stl out/                   # Profile: zoom, move, Fit; previews of the shapes to start from
 node test/e2e-v44.cjs test/horn.stl out/                   # Save as STEP, the Start again from menu, the French rolling pin
+node test/e2e-v46.cjs test/horn.stl out/                   # the Save menu: what it offers when, G-code both ways, asking again about a Danger
 node test/e2e-v43.cjs out/                                 # Split: the Profile and the 3D view together
 node test/e2e-v42.cjs out/                                 # Threads: sizes, My threads, checks, 3D view, program, simulation
 node test/e2e-v27.cjs test/coil.stl out/                   # Finishing along the part, Parting's One cut only (tailstock end first), Simulate draws the part where it's cut to size

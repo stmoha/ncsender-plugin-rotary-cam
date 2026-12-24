@@ -139,6 +139,7 @@ fs.mkdirSync(outDir, { recursive: true });
 
     // ---- save the project
     const before = await page.evaluate(() => { const S = window.RotaryCam.__state; return { job: JSON.stringify(S.job), gcode: S.program.gcode, tris: S.raw.length, name: S.fileName }; });
+    await page.click('#rcam-root .rc-savemenu');
     const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 120000 }), page.click('#rcam-root .rc-saveproj')]);
     const proj = path.join(outDir, dl.suggestedFilename());
     await dl.saveAs(proj);

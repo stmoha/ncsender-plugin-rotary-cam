@@ -59,6 +59,8 @@ fs.mkdirSync(outDir, { recursive: true });
     });
 
     // ---- Save As: picked, written
+    await page.click('#rcam-root .rc-savemenu');
+    await page.evaluate(() => { window.__save.requests.length = 0; });   // not the look at ncSender every few seconds, if it came while the menu opened
     await page.click('#rcam-root .rc-saveproj');
     await idle();
     let W = await page.evaluate(() => window.__save);
@@ -76,6 +78,7 @@ fs.mkdirSync(outDir, { recursive: true });
 
     // ---- the box closed without saving: nothing more
     await page.evaluate(() => { const W = window.__save; W.mode = 'cancel'; W.written = null; W.closed = false; window.RotaryCam.__state.toast = null; });
+    await page.click('#rcam-root .rc-savemenu');
     await page.click('#rcam-root .rc-saveproj');
     await idle();
     W = await page.evaluate(() => window.__save);
@@ -85,6 +88,7 @@ fs.mkdirSync(outDir, { recursive: true });
 
     // ---- the browser refuses the box: a download, and the first time how to get a Save As
     await page.evaluate(() => { window.__save.mode = 'refuse'; });
+    await page.click('#rcam-root .rc-savemenu');
     await page.click('#rcam-root .rc-saveproj');
     const dl = await until(() => downloads[0], 60);
     await idle();
@@ -94,6 +98,7 @@ fs.mkdirSync(outDir, { recursive: true });
     ok(/Your browser saved horn\.rcam \([\d.]+ MB\) as a download/.test(m) && /Ask where to save each file/.test(m), 'the first download says how to choose the folder and name: ' + m.slice(0, 220));
     await shot('2-download-tip');
     await page.evaluate(() => { window.RotaryCam.__state.toast = null; });
+    await page.click('#rcam-root .rc-savemenu');
     await page.click('#rcam-root .rc-saveproj');
     await until(() => downloads[1], 60); await idle();
     m = await msgs();
@@ -101,6 +106,7 @@ fs.mkdirSync(outDir, { recursive: true });
 
     // ---- no Save As in this browser (ncSender at a plain http address from another computer): says why
     await page.evaluate(() => { const R = window.RotaryCam; R.noPicker = true; R.saveTip = 'http'; R.__state.toast = null; });
+    await page.click('#rcam-root .rc-savemenu');
     await page.click('#rcam-root .rc-saveproj');
     await until(() => downloads[2], 60); await idle();
     m = await msgs();
