@@ -64,7 +64,7 @@ fs.mkdirSync(outDir, { recursive: true });
     await addStrat(page, 'thread');
     const fit = await page.$(sel('.rc-msgs [data-th-do=fit]')); if (fit) { await fit.click(); await page.waitForTimeout(500); }
     await open(); l = await lines();
-    ok(l.length === 5 && /^STEP file with the threads/.test(l[3].name) && /^STEP file without the threads/.test(l[4].name), 'with Threads: a STEP file with them, or without: ' + l.slice(3).map((x) => x.name).join(', '));
+    ok(l.length === 6 && /^STEP file with the threads/.test(l[3].name) && /^STEP file to cut the nut/.test(l[4].name) && /^STEP file without the threads/.test(l[5].name) && /^Subtract it from a block/.test(l[4].says), 'with Threads: a STEP file with them, for the nut, or without: ' + l.slice(3).map((x) => x.name).join(', '));
     await page.screenshot({ path: path.join(outDir, 'v46-threads.png') });
     await page.evaluate(() => { window.RotaryCam.noPicker = true; });
     const save = async (what) => { const [d] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click(sel(what))]); const f = path.join(outDir, d.suggestedFilename()); await d.saveAs(f); await page.waitForTimeout(300); return { name: d.suggestedFilename(), f: f, text: fs.readFileSync(f, 'utf8'), msg: await msgs() }; };
@@ -72,6 +72,13 @@ fs.mkdirSync(outDir, { recursive: true });
     const faces = (t) => t.split('=ADVANCED_FACE(').length - 1;
     ok(withT.name === 'Dowel threaded.step' && faces(withT.text) > 40 && /MANIFOLD_SOLID_BREP/.test(withT.text) && /with the thread cut in it/.test(withT.msg), 'with: ' + withT.name + ', ' + faces(withT.text) + ' faces');
     ok(plain.name === 'Dowel.step' && faces(plain.text) < 6 && /without the threads/.test(plain.msg), 'without: ' + plain.name + ', ' + faces(plain.text) + ' faces');
+    // the nut cutter, and its gap: a setting that leaves the program alone
+    await open(); const cut = await save('.rc-savenut'), reach = (t) => Math.max(...[...t.matchAll(/CYLINDRICAL_SURFACE.*,([0-9.]+)[)];/g)].map((m) => Number(m[1])));
+    ok(cut.name === 'Dowel nut cutter.step' && faces(cut.text) > 40 && /Subtract it from your block/.test(cut.msg), 'to cut the nut: ' + cut.name + ', ' + faces(cut.text) + ' faces');
+    const setGap = (v) => page.evaluate((v) => { const S = window.RotaryCam.__state, i = document.querySelector('#rcam-root [data-k="thread.nut_gap"]'); S.program = S.program || { text: 'kept' }; const p = S.program; i.value = v; i.dispatchEvent(new Event('change', { bubbles: true })); return { kept: S.program === p, gap: S.job.thread.nut_gap }; }, v);
+    const g1 = await setGap('0.5'); await page.waitForTimeout(400); await open(); const says = (await lines())[4].says, wide = await save('.rc-savenut');
+    ok(g1.kept && g1.gap > 0.2 && /Leaves/.test(says) && Math.abs(reach(wide.text) - reach(cut.text) - (g1.gap - 0.2)) < 0.02, 'a bigger gap (' + g1.gap + ' mm) makes it that much bigger, and the program stays: ' + says);
+    await setGap('0.2'); await page.evaluate(() => { const S = window.RotaryCam.__state; if (S.program && S.program.text === 'kept') S.program = null; });
     const load = async (f) => { await page.setInputFiles(sel('.rc-openfile'), f); await page.waitForFunction(() => { const S = window.RotaryCam.__state; return S.raw && !S.busy && !S.job.shape.on; }, null, { timeout: 60000 }); await page.waitForTimeout(500); return page.evaluate(() => { const S = window.RotaryCam.__state, r = window.RotaryCamCore.bandRadii(S.mesh.tris, S.mesh.min[0] + 0.01, S.mesh.max[0] - 0.01); return { len: S.mesh.max[0] - S.mesh.min[0], lo: r.lo, hi: r.hi }; }); };
     const back = await load(withT.f);
     ok(Math.abs(back.len - 150) < 0.02 && back.hi - back.lo > 1, 'Open… reads the threaded one back: ' + back.len.toFixed(2) + ' long, Ø' + (2 * back.hi).toFixed(2) + ' down to Ø' + (2 * back.lo).toFixed(2));

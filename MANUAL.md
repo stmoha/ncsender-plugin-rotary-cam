@@ -427,7 +427,7 @@ For a leg, a spindle, a handle or anything else turned, you don't need a model.
    cutter, or open that spot up.
 
 From here it's a part like any other: stock, tenons, setups, Generate, Simulate. To work on it in
-a CAD program, use **Save ▾** and pick the STEP file (with threads, you can save it with them or without). Every setting is in the
+a CAD program, use **Save ▾** and pick the STEP file (with threads, you can save it with them or without, or save the shape to subtract from a block to make the nut). Every setting is in the
 [README](README.md#using-it).
 
 ![The twisted triangle simulated: carved out of 3.5 inch square stock, still held at both ends](docs/images/twisted-simulated.png)

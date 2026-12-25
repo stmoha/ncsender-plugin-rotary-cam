@@ -5,6 +5,7 @@ Simultaneous 4th-axis CAM inside ncSender: open an STL or STEP part or draw a sh
 **New in 0.20.1**
 - **One Save button.** Save project, Save to File Manager and Download .nc are now one **Save** menu, next to Load into ncSender: the project, the G-code (to ncSender's File Manager or to this computer), or the part as a STEP file for a CAD program.
 - **STEP with the threads.** When the setup has Threads, the menu offers the STEP file with the threads cut in it, as a solid with real helical surfaces, or without them (the plain rod), so you can bring the finished screw into CAD.
+- **Make the nut in CAD.** Save › **STEP file to cut the nut** is the screw's shape with a gap all round (you set it in Threads). Subtract it from any block in your CAD program and the hole is the nut.
 - Toolpaths are the same as in 0.20.0.
 
 **Since 0.2.0**

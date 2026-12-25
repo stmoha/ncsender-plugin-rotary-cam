@@ -691,6 +691,13 @@ it's cut, with real helical surfaces, chamfers and ends that fade out) and **wit
 The thread has to be on a plain round rod, or a plain round stretch of a drawn shape. It's the
 shape the thread should come out as, without the fine marks the bit leaves.
 
+**STEP file to cut the nut** makes the other half. It's a body the shape of the screw, bigger all
+round by **Gap round it in the nut** (in Threads, next to Make it smaller by), running the whole
+length of the thread. Put it through a block of your own in the CAD program and subtract it: the
+hole that's left is the nut. It opens in the same place as the threaded STEP file, so the two line
+up. A STEP file has no history or settings in it, so to change the gap, change it here and save it
+again. The gap isn't in the toolpaths, so the program stays as it is.
+
 Project and STEP file open your computer's Save As box, so you choose the folder and the name (it
 starts in the folder you saved to last). Browsers show that box only to a page on the same
 computer or at an https address, and only Chrome and Edge do: open ncSender from another
@@ -872,6 +879,7 @@ node test/e2e-v23.cjs test/chin_test.step out/             # flat end mills for 
 node test/e2e-v24.cjs test/chin_test.step out/             # tool sizes and pass settings dimensioned in 3D; the view closes in and goes back
 node test/e2e-v25.cjs test/coil.stl out/                   # Simulate shows the inside of a part open down the middle
 node test/step-test.js                                    # the STEP file: every edge between two faces, sizes, read back by Open CASCADE
+node test/nut-test.js                                     # the STEP file to cut a nut with: clear of the screw by the gap, one body
 node test/e2e-v45.cjs test/horn.stl out/                   # Profile: zoom, move, Fit; previews of the shapes to start from
 node test/e2e-v44.cjs test/horn.stl out/                   # Save as STEP, the Start again from menu, the French rolling pin
 node test/e2e-v46.cjs test/horn.stl out/                   # the Save menu: what it offers when, G-code both ways, asking again about a Danger
