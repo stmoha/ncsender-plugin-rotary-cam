@@ -57,7 +57,8 @@ commands: README › Development.
 - `lib/cam-sim.js`: stock simulation and what indexed passes should clean up.
 - `lib/rotary-ui.js`: the whole plugin UI (fields, form, checks, generate, save).
 - `lib/step-out.js`: the part as a STEP file. `shape` (drawn shapes: stretches × strips, one face each, shoulders where two
-  stretches differ) and `mesh`. `test/step-test.js`; FreeCAD's `python.exe` (on Stefan's PC) can check `isValid()` and volume.
+  stretches differ; `threads` as helical faces, `threadStretch`: columns of angle with the same pieces all along, from the same sizes
+  as `threadRadius`) and `mesh`. `test/step-test.js`; FreeCAD's `python.exe` (on Stefan's PC) can check `isValid()` and volume.
 - `lib/chuck-probe.js`: Probe the chuck (the touches and the maths; the dialog is in
   rotary-ui.js). Tested against `test/harness/probe-machine.cjs`, a pretend rotary that
   also answers the harness's `/api/probe/start`.

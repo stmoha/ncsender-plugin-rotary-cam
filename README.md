@@ -684,7 +684,12 @@ A `.rcam` is an ordinary ZIP archive; rename it `.zip` to look inside:
 here comes out as a solid with real surfaces (cylinders, cones, turned curves, flats, smooth
 flutes and twists), in millimetres, lying along X from its chuck end. A part opened from a STEP
 gives that file back as it was; one from an STL is made of flat faces, one for each flat area of
-its mesh (40,000 at most). Threads aren't in it, just the plain rod.
+its mesh (40,000 at most).
+
+With threads in the setup there are two STEP files to pick from: **with the threads** (the part as
+it's cut, with real helical surfaces, chamfers and ends that fade out) and **without** (the plain rod).
+The thread has to be on a plain round rod, or a plain round stretch of a drawn shape. It's the
+shape the thread should come out as, without the fine marks the bit leaves.
 
 Project and STEP file open your computer's Save As box, so you choose the folder and the name (it
 starts in the folder you saved to last). Browsers show that box only to a page on the same

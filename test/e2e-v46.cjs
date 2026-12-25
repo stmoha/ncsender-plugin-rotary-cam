@@ -6,6 +6,7 @@ const fs = require('fs'), path = require('path');
 const outDir = process.argv[3];
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const PORT = Number(arg('--port', 8846));
+const { addStrat } = require('./ui-helpers.cjs');
 const sel = (s) => '#rcam-root ' + s;
 
 fs.mkdirSync(outDir, { recursive: true });
@@ -20,7 +21,7 @@ fs.mkdirSync(outDir, { recursive: true });
   page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && !/ReadPixels|status of 404|GPU stall/.test(m.text())) errors.push(m.type() + ': ' + m.text()); });
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   const msgs = () => page.$$eval(sel('.rc-toasts .rc-msg, #rcam-root .rc-msgs .rc-msg'), (m) => m.map((x) => x.textContent).join(' | '));
-  const lines = () => page.$$eval(sel('.rc-savepop button'), (b) => b.map((x) => ({ name: x.querySelector('b').textContent, off: x.disabled, says: x.querySelector('span').textContent })));
+  const lines = () => page.$$eval(sel('.rc-savepop button:not([hidden])'), (b) => b.map((x) => ({ name: x.querySelector('b').textContent, off: x.disabled, says: x.querySelector('span').textContent })));
   const open = () => page.click(sel('.rc-savemenu')), shown = () => page.isVisible(sel('.rc-savepop'));
   try {
     await page.goto(`http://localhost:${PORT}/`); await page.click('#open');
@@ -58,6 +59,27 @@ fs.mkdirSync(outDir, { recursive: true });
     await page.click(sel('.rc-dl')); await page.waitForTimeout(1000);
     ok(got && /\.nc$/.test(got.suggestedFilename()) && !(await shown()), 'the second press downloads it: ' + (got && got.suggestedFilename()));
     ok((await lines())[2].name === 'G-code to this computer (.nc)', 'and its name is back');
+
+    // ---- threads: the STEP file with them or without
+    await addStrat(page, 'thread');
+    const fit = await page.$(sel('.rc-msgs [data-th-do=fit]')); if (fit) { await fit.click(); await page.waitForTimeout(500); }
+    await open(); l = await lines();
+    ok(l.length === 5 && /^STEP file with the threads/.test(l[3].name) && /^STEP file without the threads/.test(l[4].name), 'with Threads: a STEP file with them, or without: ' + l.slice(3).map((x) => x.name).join(', '));
+    await page.screenshot({ path: path.join(outDir, 'v46-threads.png') });
+    await page.evaluate(() => { window.RotaryCam.noPicker = true; });
+    const save = async (what) => { const [d] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click(sel(what))]); const f = path.join(outDir, d.suggestedFilename()); await d.saveAs(f); await page.waitForTimeout(300); return { name: d.suggestedFilename(), f: f, text: fs.readFileSync(f, 'utf8'), msg: await msgs() }; };
+    const withT = await save('.rc-savethr'); await open(); const plain = await save('.rc-savestep');
+    const faces = (t) => t.split('=ADVANCED_FACE(').length - 1;
+    ok(withT.name === 'Dowel threaded.step' && faces(withT.text) > 40 && /MANIFOLD_SOLID_BREP/.test(withT.text) && /with the thread cut in it/.test(withT.msg), 'with: ' + withT.name + ', ' + faces(withT.text) + ' faces');
+    ok(plain.name === 'Dowel.step' && faces(plain.text) < 6 && /without the threads/.test(plain.msg), 'without: ' + plain.name + ', ' + faces(plain.text) + ' faces');
+    const load = async (f) => { await page.setInputFiles(sel('.rc-openfile'), f); await page.waitForFunction(() => { const S = window.RotaryCam.__state; return S.raw && !S.busy && !S.job.shape.on; }, null, { timeout: 60000 }); await page.waitForTimeout(500); return page.evaluate(() => { const S = window.RotaryCam.__state, r = window.RotaryCamCore.bandRadii(S.mesh.tris, S.mesh.min[0] + 0.01, S.mesh.max[0] - 0.01); return { len: S.mesh.max[0] - S.mesh.min[0], lo: r.lo, hi: r.hi }; }); };
+    const back = await load(withT.f);
+    ok(Math.abs(back.len - 150) < 0.02 && back.hi - back.lo > 1, 'Open… reads the threaded one back: ' + back.len.toFixed(2) + ' long, Ø' + (2 * back.hi).toFixed(2) + ' down to Ø' + (2 * back.lo).toFixed(2));
+    await open(); await page.click(sel('.rc-savethr')); await page.waitForTimeout(800);
+    ok(/only where the part is a plain round rod/.test(await msgs()), 'a part that isn’t a plain rod: it says so');
+    await load(plain.f); await open();
+    const rod = await save('.rc-savethr');
+    ok(faces(rod.text) > 40, 'a plain rod opened from a file gets its threads too: ' + faces(rod.text) + ' faces');
     ok(!errors.length, 'no errors in the console' + (errors.length ? ': ' + errors.slice(0, 4).join(' | ') : ''));
   } catch (e) { fails++; console.log('FAIL', e.stack); await page.screenshot({ path: path.join(outDir, 'v46-fail.png') }).catch(() => {}); }
   await browser.close(); srv.kill();
