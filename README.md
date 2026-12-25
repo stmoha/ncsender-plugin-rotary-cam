@@ -106,7 +106,12 @@ wrong mirrors anything asymmetric.
    part, or a Rotary CAM project (`.rcam`, below). No model? **New shape ▾** beside it
    draws a turned one here (below).
 
-   Settings show in ncSender's units. A length or feed can be typed in either unit, or
+   Settings show in ncSender's units to begin with. The unit beside a field is a button:
+   click **in** or **mm** and every length changes to the other; click a feed's and every
+   feed goes through in/min, in/s, mm/s and mm/min; the one at the top right switches
+   lengths and feeds together. The numbers are converted, the program stays the same (it's
+   always in ncSender's units), and this browser remembers what you picked.
+   A length or feed can be typed in either unit, or
    as a sum: `1/4"`, `6.35mm`, `1-1/2 in`, `100ipm`, `8mm*2`. A plain number is
    in the units shown. Up and Down step it by 1 (Shift 10, Alt 0.1, Ctrl 0.001). A field
    that can't be read turns red and says why when you point at it.
@@ -722,8 +727,8 @@ change and at the end, so a dust boot is up while the tool changes and travels r
 rotary. A lowered dust boot isn't in the collision checks: check it clears the chuck, jaws,
 tailstock and stock.
 
-**Units:** Rotary CAM follows ncSender's units setting. In inches every field is in
-inches (in, in/min) and the program is posted in G20; in millimetres, G21. **But:** in an
+**Units:** the program follows ncSender's units setting: G20 in inches, G21 in
+millimetres, whatever units the fields are showing. **But:** in an
 inch program grblHAL multiplies every axis word by 25.4, A included, unless that axis is
 set as rotary (`$376`, bit 0 for A: `$376=1`). With A not set as rotary, A90 turns 2286°
 and the carving comes out at the wrong angles. So an inch program is only posted when the
@@ -779,6 +784,9 @@ desktop browser connected to ncSender is much faster than a Raspberry Pi kiosk s
 - Fields that take units (`1/4"`, `6mm`, `100ipm`):
   [ncsender-unit-input](https://github.com/tmuka/ncsender-unit-input) by Tony Muka
   (t0n3), GPL-3.0, in `lib/unit-input.js`.
+- The unit beside a field as a button:
+  [ncsender-unit-switch](https://github.com/stmoha/ncsender-unit-switch), GPL-3.0, in
+  `lib/unit-switch.js` (QuickLaser uses the same one).
 - STEP reading: [occt-import-js](https://github.com/kovacsv/occt-import-js) (Open
   CASCADE, LGPL-2.1).
 
@@ -891,6 +899,7 @@ node test/e2e-v29.cjs test/slot_test.step out/             # setups: groups, str
 node test/e2e-v36.cjs test/horn.stl out/                   # ncSender's model of the rotary: jaws on the closest-in step, tailstock and base follow the stock, Simple shapes, zone boxes, Rotary / Zones toggles
 node test/e2e-v35.cjs test/horn.stl out/                   # Ortho: Front, Top, End straight along an axis and flat; back to perspective at the same size; remembered
 node test/e2e-v34.cjs test/horn.stl out/                   # Save project: the Save As box at the click, written where chosen, closed = nothing, a download when refused
+node test/e2e-v47.cjs out/                                 # the unit beside a field as a button: lengths, feeds, the header's; the program stays the same
 node test/e2e-v31.cjs out/                                 # lengths and feeds take units and sums (1/4", 6mm, 100ipm, 8mm*2), metric and inch, and in Probe the chuck
 node test/e2e-v30.cjs out/                                 # Tool Library stickout and flute length both ways; Pro keep-out zones kept, followed, left off, moved, checked
 node test/e2e-v18.cjs out/                                # the fine print: on first open until accepted, from the beta badge, same words as the docs
@@ -916,4 +925,4 @@ Rotary CAM is free software under the [GNU General Public License v3](LICENSE)
 (GPL-3.0): you can use, change and share it, and what you share built on it has to be
 GPL-3.0 too, with its source. Releases up to 0.14.1 came out under the MIT License and
 stay under it. The parts it includes keep their own licences (in `licenses/`, and
-ncsender-unit-input's GPL-3.0).
+ncsender-unit-input's and ncsender-unit-switch's GPL-3.0).

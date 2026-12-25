@@ -99,6 +99,11 @@ A turns is the job's `a_sign`, set under Machine › Which way A turns.
   Anything that writes the settings must send `session` along, or it's lost.
 - Finishing has two patterns (`finish.pattern`): the map's columns are `plan.finDx` apart
   for lines, one per turn for the spiral. Read them with `core.finColX` / `finColAt`.
+- Units: `S.units` / `U()` and `SHOWN.feed` are only what's *shown* (the unit buttons, kept in localStorage
+  `rcam.units`); `S.mach` is ncSender's own, and `job.units`, the program, project files and G20 sent to the
+  controller go by that. The core writes its warnings in `job.units`; `said()` puts them in the units shown.
+  The button is `lib/unit-switch.js`, an unmodified copy of `stmoha/ncsender-unit-switch` (QuickLaser has it
+  too): change it there, then copy `dist/unit-switch.global.js` again. `test/e2e-v47.cjs`.
 - Tool Library: a library tool's stickout and flute length are written back to it
   (`libWrite` in rotary-ui.js, PUT of the whole tool) and read every 4 s (`takeLibrary`);
   `own` is only for tools typed in. Never write TLO, diameter or number.

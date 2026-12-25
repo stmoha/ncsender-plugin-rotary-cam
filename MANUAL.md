@@ -39,7 +39,8 @@ By installing or using Rotary CAM, you accept all of the above. Now go make chip
 - **A:** degrees, turning continuously. A roughing or finishing pass turns A many times
   (the stats show *A turns*: often hundreds), so A has to be accurate over hundreds of
   turns, not just one.
-- **Units:** the program follows ncSender's units (inches or millimetres). Inch programs
+- **Units:** the program follows ncSender's units (inches or millimetres), whatever units
+  Rotary CAM is showing (click the unit beside a field to change those). Inch programs
   are only written when the controller has A set as a rotary axis (see `$376` below).
 - **Tool changes:** M6 (ncSender's tool change) by default. With *Go round the rotary* on,
   the program lifts to Safe Z and goes round the chuck, headstock and tailstock to the tool

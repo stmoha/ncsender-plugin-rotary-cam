@@ -44,7 +44,7 @@ fs.mkdirSync(outDir || 'out', { recursive: true });
   try {
     // ---------------- metric
     await open();
-    const attrs = await page.$eval(F('stock.dia'), (e) => ({ type: e.type, unit: e.getAttribute('data-unit'), align: getComputedStyle(e).textAlign }));
+    const attrs = await page.evaluate((q) => { const e = document.querySelector(q); return { type: e.type, unit: e.getAttribute('data-unit'), align: getComputedStyle(e).textAlign }; }, F('stock.dia'));
     ok(attrs.type === 'text' && attrs.unit === 'length' && attrs.align === 'right', 'a length is a text field that takes units, right-aligned like a number: ' + JSON.stringify(attrs));
     await type('stock.dia', '1-1/2"');
     ok(near(await job('stock.dia'), 38.1) && await shown('stock.dia') === '38.1', `1-1/2" is 38.1 mm, and shows as 38.1 (${await job('stock.dia')}, "${await shown('stock.dia')}")`);
